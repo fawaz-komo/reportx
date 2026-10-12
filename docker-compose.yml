@@ -1,0 +1,32 @@
+# Local / single-host setup. NOT run during authoring (no Docker daemon was available); verify before relying on it.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: reportx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: reportx
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reportx"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg2://reportx:${POSTGRES_PASSWORD}@db:5432/reportx
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY (>= 32 chars) in .env}
+      CORS_ORIGINS: http://localhost:8080
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      TRUST_PROXY_HEADERS: "true"
+    volumes: [evidence:/data/evidence]
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["8080:80"]
+volumes:
+  pgdata:
+  evidence:

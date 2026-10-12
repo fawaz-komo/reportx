@@ -1,0 +1,50 @@
+import { useState, type FormEvent } from 'react'
+import { Navigate } from 'react-router-dom'
+import { GitBranch } from 'lucide-react'
+import { useAuth } from '../auth/AuthContext'
+import { ApiError } from '../api/client'
+import { fieldErrorLookup } from '../lib/forms'
+import { Button, FormError, TextField } from '../components/ui'
+
+export default function Login() {
+  const { status, login, register, sessionExpired } = useAuth()
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [f, setF] = useState({ email: '', password: '', display_name: '', organization: '' })
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  if (status === 'authed') return <Navigate to="/" replace />
+  const err = fieldErrorLookup(error)
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }))
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (pending) return
+    setPending(true); setError(null)
+    try {
+      if (mode === 'login') await login(f.email, f.password)
+      else await register({ email: f.email, password: f.password, display_name: f.display_name, organization: f.organization || undefined })
+    } catch (x) { setError(x instanceof ApiError ? x : new ApiError(0, 'unknown', 'Unexpected error.')) }
+    finally { setPending(false) }
+  }
+  return (
+    <div className="auth-page">
+      <main className="auth-card">
+        <div className="brand"><div className="brand-mark"><GitBranch size={19} /></div><div className="brand-word">Report<span>X</span><small>SECURITY WORKSPACE</small></div></div>
+        <h1>{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
+        <p className="auth-tagline">From raw evidence to actionable intelligence.</p>
+        {sessionExpired && mode === 'login' && <div className="form-error" role="alert"><strong>Your session expired. Please sign in again.</strong></div>}
+        <form onSubmit={submit}>
+          {mode === 'register' && <TextField label="Your name" required autoComplete="name" value={f.display_name} onChange={set('display_name')} error={err('display_name')} />}
+          <TextField label="Email" type="email" required autoComplete="email" value={f.email} onChange={set('email')} error={err('email')} data-autofocus autoFocus />
+          <TextField label="Password" type="password" required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'register' ? 12 : undefined}
+            value={f.password} onChange={set('password')} error={err('password')} hint={mode === 'register' ? 'At least 12 characters. A long passphrase works well.' : undefined} />
+          {mode === 'register' && <TextField label="Organization (optional)" autoComplete="organization" value={f.organization} onChange={set('organization')} error={err('organization')} />}
+          <FormError error={error} />
+          <Button type="submit" variant="primary" block loading={pending}>{mode === 'login' ? 'Sign in' : 'Create account'}</Button>
+        </form>
+        <button className="text-link center" onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError(null) }}>
+          {mode === 'login' ? 'New to ReportX? Create an account' : 'Already have an account? Sign in'}
+        </button>
+      </main>
+    </div>
+  )
+}

@@ -1,0 +1,109 @@
+"""Application settings, loaded from environment variables (and an optional .env file)."""
+
+from __future__ import annotations
+
+import logging
+import secrets
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+logger = logging.getLogger("reportx.config")
+
+API_PREFIX = "/api/v1"
+MIN_SECRET_LENGTH = 32
+
+
+def _parse_rate(value: str) -> tuple[int, int]:
+    """Parse "10/60" (attempts/window-seconds) into a tuple."""
+    try:
+        limit, window = value.split("/", 1)
+        parsed = (int(limit), int(window))
+    except ValueError as exc:  # pragma: no cover - defensive
+        raise ValueError(f"Invalid rate limit {value!r}; expected 'count/seconds'") from exc
+    if parsed[0] < 1 or parsed[1] < 1:
+        raise ValueError(f"Invalid rate limit {value!r}; values must be positive")
+    return parsed
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    environment: Literal["development", "production", "test"] = "development"
+    database_url: str = "sqlite:///./data/reportx.db"
+    secret_key: str = ""
+    access_token_minutes: int = Field(60, ge=1, le=60 * 24 * 7)
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    storage_dir: Path = Path("./data/evidence")
+    max_upload_mb: int = Field(25, ge=1, le=1024)
+    allow_registration: bool = True
+    rate_limit_enabled: bool = True
+    login_rate_limit: str = "10/60"
+    register_rate_limit: str = "5/60"
+    upload_rate_limit: str = "60/60"
+    trust_proxy_headers: bool = False
+    log_level: str = "INFO"
+    log_json: bool = True
+    ai_enabled: bool = False
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip().rstrip("/") for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("login_rate_limit", "register_rate_limit", "upload_rate_limit")
+    @classmethod
+    def _check_rate(cls, value: str) -> str:
+        _parse_rate(value)
+        return value
+
+    @field_validator("ai_enabled")
+    @classmethod
+    def _ai_must_stay_off(cls, value: bool) -> bool:
+        if value:
+            raise ValueError(
+                "AI_ENABLED=true is not supported: no AI provider integration is implemented in this release."
+            )
+        return value
+
+    def finalize(self) -> "Settings":
+        """Apply environment-specific safety checks. Called once at app start-up."""
+        if "*" in self.cors_origins:
+            raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed.")
+        if self.environment == "production":
+            if len(self.secret_key) < MIN_SECRET_LENGTH:
+                raise ValueError(f"SECRET_KEY must be set to at least {MIN_SECRET_LENGTH} characters in production.")
+        elif not self.secret_key:
+            self.secret_key = secrets.token_urlsafe(48)
+            logger.warning(
+                "SECRET_KEY is not set; generated an ephemeral key. Sessions will not survive a restart."
+            )
+        elif len(self.secret_key) < MIN_SECRET_LENGTH and self.environment != "test":
+            logger.warning("SECRET_KEY is shorter than %d characters.", MIN_SECRET_LENGTH)
+        return self
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def login_rate(self) -> tuple[int, int]:
+        return _parse_rate(self.login_rate_limit)
+
+    @property
+    def register_rate(self) -> tuple[int, int]:
+        return _parse_rate(self.register_rate_limit)
+
+    @property
+    def upload_rate(self) -> tuple[int, int]:
+        return _parse_rate(self.upload_rate_limit)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings().finalize()

@@ -1,0 +1,24 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do **not** report security vulnerabilities here (see SECURITY.md). Do not paste real client data or secrets."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include what you expected instead }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version or commit }
+  - type: textarea
+    id: env
+    attributes: { label: Environment, description: "OS, browser, database (SQLite/PostgreSQL), Docker or not" }
+  - type: textarea
+    id: logs
+    attributes: { label: Relevant logs or request id, description: Redact anything sensitive }

@@ -1,0 +1,19 @@
+{
+  "name": "reportx-site",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node scripts/check-build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.1.0",
+    "@fontsource-variable/space-grotesk": "^5.1.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.1"
+  }
+}
