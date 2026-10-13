@@ -18,13 +18,7 @@ const targets = {
   security: file('SECURITY.md'),
   changelog: file('CHANGELOG.md'),
 }
-document.querySelectorAll('[data-link]').forEach(el => {
-  const url = targets[el.dataset.link]
-  if (!url) return
-  el.href = url
-  el.hidden = false
-  if (/^https?:/.test(url)) { el.target = '_blank'; el.rel = 'noopener noreferrer' }
-})
 document.querySelectorAll('[data-version]').forEach(el => { el.textContent = pkg.version })
-document.querySelectorAll('[data-license]').forEach(el => { el.textContent = 'Apache-2.0' })if (!app) document.getElementById('live-note').hidden = false
+document.querySelectorAll('[data-license]').forEach(el => { el.textContent = 'Apache-2.0' })
+if (!app) document.getElementById('live-note').hidden = false
 if (!repo || !app) document.getElementById('links-note').hidden = false
