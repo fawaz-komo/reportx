@@ -26,6 +26,5 @@ document.querySelectorAll('[data-link]').forEach(el => {
   if (/^https?:/.test(url)) { el.target = '_blank'; el.rel = 'noopener noreferrer' }
 })
 document.querySelectorAll('[data-version]').forEach(el => { el.textContent = pkg.version })
-document.querySelectorAll('[data-license]').forEach(el => { el.textContent = 'not yet chosen (see docs/LICENSE-RECOMMENDATION.md)' })
-if (!app) document.getElementById('live-note').hidden = false
+document.querySelectorAll('[data-license]').forEach(el => { el.textContent = 'Apache-2.0' })if (!app) document.getElementById('live-note').hidden = false
 if (!repo || !app) document.getElementById('links-note').hidden = false

@@ -45,7 +45,7 @@ Python 3.11+ (developed on 3.13), Node.js 20.19+ or 22.12+ (developed on 22), Gi
 
 ## Quick start
 ```bash
-git clone <your-fork-or-clone-url> reportx && cd reportx
+git clone <https://github.com/fawaz-komo/reportx.git> reportx && cd reportx
 # terminal 1: backend
 cd backend && python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt && cp .env.example .env
@@ -121,4 +121,4 @@ deploy/     Compose env template, nginx config, Render blueprint
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
-**No license has been chosen yet**, so by default all rights are reserved and others may not legally reuse the code. See [docs/LICENSE-RECOMMENDATION.md](docs/LICENSE-RECOMMENDATION.md) for options and implications, then add a `LICENSE` file and update this section and `site/`.
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
