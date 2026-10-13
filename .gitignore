@@ -1,0 +1,29 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+!**/.env.example
+# databases, dumps, evidence, backups
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.bak
+backend/data/
+data/
+evidence/
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# node / build output
+node_modules/
+frontend/dist/
+site/dist/
+*.tsbuildinfo
+# misc
+.DS_Store
+e2e/shots/

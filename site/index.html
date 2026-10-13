@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReportX · Evidence-first workspace for penetration testers</title>
+  <meta name="description" content="ReportX is an open-source knowledge and evidence platform for penetration testers: assessments, findings, evidence, assets and a knowledge graph that turns raw evidence into reports." />
+  <meta name="theme-color" content="#0b0e13" />
+  <meta property="og:title" content="ReportX: from raw evidence to actionable intelligence" />
+  <meta property="og:description" content="Assessments, findings, evidence and relationships in one workspace, with reports built from your saved data." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav" id="top">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="ReportX home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 7.2v9.6M18 11.2c0 4-6 3-12 5"/></svg></span><span>Report<b>X</b></span></a>
+      <nav aria-label="Page sections" class="nav-links">
+        <a href="#problem">Problem</a><a href="#features">Features</a><a href="#workflow">Workflow</a><a href="#security">Security</a><a href="#roadmap">Roadmap</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost" data-link="repo" hidden>GitHub</a>
+        <a class="btn primary" data-link="app" hidden>Open the app</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">OPEN-SOURCE · FOR PENETRATION TESTERS</p>
+          <h1>From raw evidence to <span class="grad">actionable intelligence.</span></h1>
+          <p class="lead">ReportX keeps every engagement's assessments, findings, evidence, assets and notes in one place, connects them in a knowledge graph, and builds reports from what you have actually saved.</p>
+          <div class="cta">
+            <a class="btn primary lg" data-link="app" hidden>Open the live app</a>
+            <a class="btn lg" href="#install">Run it locally</a>
+            <a class="btn ghost lg" data-link="repo" hidden>View on GitHub</a>
+          </div>
+          <p class="note" id="live-note" hidden>A hosted instance has not been published yet. You can run ReportX yourself in a few minutes.</p>
+          <p class="meta">Version <span data-version></span> · early release · AI features are not implemented</p>
+        </div>
+        <figure class="hero-shot">
+          <img src="./screens/overview.png" width="1440" height="900" alt="The ReportX overview dashboard showing an active assessment, finding counts by severity and outstanding work, using synthetic demo data." />
+          <figcaption>Real screenshot of the app running on synthetic demo data.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="problem" class="sec">
+      <div class="wrap">
+        <p class="eyebrow">THE PROBLEM</p>
+        <h2>Testing produces evidence faster than it produces understanding.</h2>
+        <div class="grid3">
+          <article class="card"><h3>Scattered artefacts</h3><p>Scan output, screenshots, request logs and notes end up in separate folders, chat threads and tools, so a finding rarely points back to what proves it.</p></article>
+          <article class="card"><h3>Lost relationships</h3><p>Which asset does this finding affect? Which evidence supports it? Which finding leads to another? That context lives in your head until report week.</p></article>
+          <article class="card"><h3>Reports built by hand</h3><p>Copying findings, evidence and fixes into a document is slow and error-prone, and the document drifts away from the source data.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="sec alt">
+      <div class="wrap">
+        <p class="eyebrow">WHAT IT DOES</p>
+        <h2>One workspace per engagement, with the links kept.</h2>
+        <div class="feature">
+          <div class="feature-copy">
+            <h3>Knowledge graph</h3>
+            <p>Every node is a real record: assets, services, findings, evidence, notes and remediations. Structural links come from the data; the links you add carry a confidence level (confirmed, inferred or unverified) so assumptions stay visible.</p>
+            <ul><li>Filter by type, severity and confidence; search labels</li><li>Open any node to see its properties and connections</li><li>Add or remove relationships from the graph itself</li><li>A list view gives the same information as text</li></ul>
+          </div>
+          <figure><img loading="lazy" src="./screens/graph.png" width="1440" height="900" alt="The knowledge graph view with assets, findings, evidence and notes connected by labelled relationships." /></figure>
+        </div>
+        <div class="feature flip">
+          <div class="feature-copy">
+            <h3>Assessments, findings and assets</h3>
+            <p>Each engagement is its own assessment with scope, objectives and dates. Findings are numbered per assessment (F-001), carry severity, status, CWE and a validated CVSS 3.x vector with a computed base score, and link to the assets and services they affect.</p>
+            <ul><li>Remediation items per finding with priority and status</li><li>Assets with the services they expose</li><li>Archive an assessment to make it read-only</li></ul>
+          </div>
+          <figure><img loading="lazy" src="./screens/finding-detail.png" width="1440" height="900" alt="A finding detail page with CVSS vector, description, impact, reproduction steps and linked assets and evidence." /></figure>
+        </div>
+        <div class="feature">
+          <div class="feature-copy">
+            <h3>Evidence management</h3>
+            <p>Upload files and attach them to the findings and assets they support. Each file is stored outside any public folder under a random name, checked against an allow-list, fingerprinted with SHA-256 and served only to its owner.</p>
+            <ul><li>Images and text previewed in the app; other types download</li><li>Linked to findings, assets and services</li><li>Deleting a record removes its links, never leaves dangling ones</li></ul>
+          </div>
+          <figure><img loading="lazy" src="./screens/evidence.png" width="1440" height="900" alt="The evidence library listing uploaded files with type, size and link counts." /></figure>
+        </div>
+        <div class="feature flip">
+          <div class="feature-copy">
+            <h3>Reports from saved data</h3>
+            <p>Choose which findings, assets, evidence and remediations to include, preview the result and export it as Markdown or HTML. The report is rendered from the current saved records, so it cannot drift from them.</p>
+            <ul><li>Standard, technical and retest templates</li><li>Preview in a sandboxed frame; user text is escaped</li><li>PDF export is planned, not implemented</li></ul>
+          </div>
+          <figure><img loading="lazy" src="./screens/report.png" width="1440" height="900" alt="A report preview with an assessment summary table and an executive summary section." /></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="sec">
+      <div class="wrap">
+        <p class="eyebrow">WORKFLOW</p>
+        <h2>How an engagement flows through ReportX.</h2>
+        <ol class="steps">
+          <li><span>1</span><h3>Scope it</h3><p>Create an assessment with scope, objectives and dates.</p></li>
+          <li><span>2</span><h3>Map the surface</h3><p>Add assets and the services they expose as you discover them.</p></li>
+          <li><span>3</span><h3>Record evidence</h3><p>Upload output and screenshots and attach them to what they prove.</p></li>
+          <li><span>4</span><h3>Write findings</h3><p>Score with CVSS, describe impact, and link affected assets.</p></li>
+          <li><span>5</span><h3>Connect and review</h3><p>Use the graph to spot gaps, and mark confidence honestly.</p></li>
+          <li><span>6</span><h3>Report</h3><p>Pick what to include, preview, export Markdown or HTML.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="security" class="sec alt">
+      <div class="wrap">
+        <p class="eyebrow">SECURITY AND PRIVACY</p>
+        <h2>What is implemented, and what is not.</h2>
+        <div class="two">
+          <div class="card">
+            <h3>Implemented controls</h3>
+            <ul class="ticks">
+              <li>Passwords hashed with Argon2id; sign-out and password change revoke existing tokens</li>
+              <li>Every record is scoped to its assessment and owner on the server; other people's ids return 404</li>
+              <li>Uploads: extension allow-list, content signature check, size limit, SHA-256, random on-disk names, no SVG</li>
+              <li>Evidence is served only through an authenticated endpoint with sandbox and no-sniff headers</li>
+              <li>Request validation on every endpoint; one consistent error format with a request id</li>
+              <li>Rate limits on sign-in, registration and upload</li>
+              <li>Security headers, explicit CORS origins, JSON logs that exclude secrets and query strings</li>
+              <li>Report output escapes user text; raw HTML in Markdown is neutralised</li>
+              <li>Automated tests cover cross-user access, token tampering, uploads and report injection</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <h3>Known limitations</h3>
+            <ul>
+              <li>ReportX has not had an independent security audit and is not claimed to be production-secure</li>
+              <li>No multi-factor authentication and no refresh tokens yet</li>
+              <li>The access token lives in session storage, which a successful XSS could read</li>
+              <li>Rate limiting is per server process, not shared between instances</li>
+              <li>Uploaded files are not malware-scanned and are not encrypted by the app</li>
+              <li>Single-user ownership only; there is no team sharing</li>
+            </ul>
+            <p class="small">Treat it as a tool you host yourself. Do not put data into any instance you do not control. Report vulnerabilities privately; see <a data-link="security" hidden>SECURITY.md</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="sec">
+      <div class="wrap">
+        <p class="eyebrow">ROADMAP</p>
+        <h2>Done, and still to do.</h2>
+        <div class="two">
+          <div class="card"><h3><span class="pill done">Implemented</span></h3>
+            <ul class="ticks"><li>Accounts, sign-in, per-user data isolation</li><li>Assessments with archive</li><li>Findings with CVSS 3.x, CWE and remediation</li><li>Assets and services</li><li>Evidence upload, preview and linking</li><li>Notes with revision history</li><li>Knowledge graph with confidence levels and editing</li><li>Reports with Markdown and HTML export</li><li>Dashboard derived from stored data</li><li>OpenAPI docs, migrations, PostgreSQL and SQLite support</li><li>Synthetic demo data script</li></ul></div>
+          <div class="card"><h3><span class="pill plan">Planned, not built</span></h3>
+            <ul class="dots"><li>AI-assisted analysis (the backend refuses to enable it today)</li><li>PDF report export</li><li>Multi-factor authentication and refresh tokens</li><li>Team workspaces and sharing</li><li>Import from common scanners</li><li>Malware scanning and object-storage evidence backend</li><li>Shared rate limiting for multi-instance deployments</li><li>Retest tracking across assessments</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="sec alt">
+      <div class="wrap">
+        <p class="eyebrow">GET STARTED</p>
+        <h2>Run it yourself.</h2>
+        <div class="two">
+          <div>
+            <p>You need Python 3.11+, Node 20.19+ (or 22.12+) and Git. SQLite is used by default for local development.</p>
+            <pre><code># backend
+cd backend
+python -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # set SECRET_KEY
+alembic upgrade head
+python -m scripts.seed # optional synthetic demo data
+uvicorn app.main:app --reload
+
+# frontend (new terminal)
+cd frontend
+npm install &amp;&amp; npm run dev</code></pre>
+          </div>
+          <div class="links">
+            <h3>Documentation and community</h3>
+            <ul class="linklist">
+              <li><a data-link="docs" hidden>Documentation</a></li>
+              <li><a data-link="install" hidden>Full installation guide</a></li>
+              <li><a data-link="contributing" hidden>Contributing guide</a></li>
+              <li><a data-link="issues" hidden>Report an issue</a></li>
+              <li><a data-link="repo" hidden>Source code on GitHub</a></li>
+              <li><a data-link="app" hidden>Live application</a></li>
+            </ul>
+            <p class="small" id="links-note" hidden>Repository and app links appear here once they are configured for this build.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div><strong>ReportX</strong> <span class="muted">v<span data-version></span></span><p class="small">Created by Komolafe Fawaz Ayobami. License: <span data-license></span>.</p></div>
+      <nav aria-label="Footer"><a data-link="repo" hidden>GitHub</a><a data-link="docs" hidden>Docs</a><a data-link="contributing" hidden>Contribute</a><a data-link="issues" hidden>Issues</a><a data-link="security" hidden>Security policy</a><a data-link="changelog" hidden>Changelog</a></nav>
+    </div>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
