@@ -4,7 +4,7 @@ import './site.css'
 import pkg from '../package.json'
 
 const env = import.meta.env
-const repo = (env.VITE_REPO_URL || '').replace(/\/+$/, '')
+const repo = (env.VITE_REPO_URL || 'https://github.com/fawaz-komo/reportx').replace(/\/+$/, '')
 const app = env.VITE_APP_URL || ''
 const docs = env.VITE_DOCS_URL || (repo ? `${repo}#readme` : '')
 const file = f => (repo ? `${repo}/blob/main/${f}` : '')

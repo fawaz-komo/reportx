@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_json: bool = True
     ai_enabled: bool = False
+    # Public read-only demo: blocks every write, closes registration and offers one-click demo sign-in.
+    demo_mode: bool = False
+    demo_email: str = "demo@reportx.example"
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -73,6 +76,8 @@ class Settings(BaseSettings):
 
     def finalize(self) -> "Settings":
         """Apply environment-specific safety checks. Called once at app start-up."""
+        if self.demo_mode:
+            self.allow_registration = False
         if "*" in self.cors_origins:
             raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed.")
         if self.environment == "production":

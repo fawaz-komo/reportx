@@ -4,6 +4,7 @@ import { api, ApiError } from '../api/client'
 import { useGet, useMutate } from '../api/hooks'
 import type {
   Asset, Assessment, EdgeNodeType, Evidence, Finding, Note, NoteRevision, Page, Remediation, Report, Service, Severity,
+  PickRecord,
 } from '../api/types'
 import { ASSESSMENT_STATUSES, ASSET_STATUSES, ASSET_TYPES, FINDING_STATUSES, humanize, isoToLocal, LIKELIHOODS, localToIso, PRIORITIES, PROTOCOLS, formatBytes, REMEDIATION_STATUSES, REPORT_STATUSES, SEVERITIES, TEMPLATES } from '../lib/format'
 import { emptyToNull, fieldErrorLookup, splitLines } from '../lib/forms'
@@ -13,7 +14,7 @@ import { Button, CheckList, FormError, SelectField, Spinner, TextArea, TextField
 
 const opts = (values: readonly string[]) => values.map(v => ({ value: v, label: humanize(v) }))
 
-interface ModalProps { onClose: () => void; onSaved?: (saved: any) => void }
+interface ModalProps { onClose: () => void; onSaved?: (saved: { id: string }) => void }
 
 /** Shared chrome: form element, footer with Cancel/Save, double-submit protection and error banner. */
 function FormModal({ title, eyebrow, onClose, onSubmit, pending, error, submitLabel, size = 'md', children, extraFooter }: {
@@ -196,9 +197,9 @@ const REF_TYPES: { value: EdgeNodeType; label: string; path: string }[] = [
 function ReferencePicker({ assessmentId, value, onChange }: { assessmentId: string; value: RefTarget[]; onChange: (v: RefTarget[]) => void }) {
   const [type, setType] = useState<EdgeNodeType>('finding')
   const info = REF_TYPES.find(t => t.value === type)!
-  const list = useGet<Page<Record<string, any>>>(info.path, { assessment_id: assessmentId, page_size: 100 })
-  const label = (x: Record<string, any>) => type === 'finding' ? `${x.display_id} ${x.title}` : type === 'evidence' ? x.filename : type === 'service' ? `${x.name} :${x.port}/${x.protocol}` : x.name ?? x.title
-  const options = (list.data?.items ?? []).filter(x => !value.some(v => v.id === x.id)).map(x => ({ value: x.id as string, label: label(x) as string }))
+  const list = useGet<Page<PickRecord>>(info.path, { assessment_id: assessmentId, page_size: 100 })
+  const label = (x: PickRecord): string => type === 'finding' ? `${x.display_id} ${x.title}` : type === 'evidence' ? (x.filename ?? '') : type === 'service' ? `${x.name} :${x.port}/${x.protocol}` : (x.name ?? x.title ?? '')
+  const options = (list.data?.items ?? []).filter(x => !value.some(v => v.id === x.id)).map(x => ({ value: x.id as string, label: label(x) }))
   const [pick, setPick] = useState('')
   const add = () => {
     const o = options.find(x => x.value === pick)

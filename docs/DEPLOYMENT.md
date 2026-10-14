@@ -59,6 +59,9 @@ alembic downgrade -1                       # roll back one step (take a backup f
 ```
 Run migrations as a pre-deploy step (the Render blueprint and the Docker image both do). Back up before upgrading.
 
+## Public read-only demo
+See [DEMO.md](DEMO.md) and `deploy/render-demo.yaml`: `DEMO_MODE=true` makes the API refuse writes and closes registration. Not exercised on Render from the development environment.
+
 ## Backend on Render (example)
 1. Push the repository to GitHub.
 2. Copy `deploy/render.yaml` to the repository root, review plans, then in Render choose **New → Blueprint** and select the repo. It creates the web service, a PostgreSQL database and a persistent disk mounted at `/var/data`.

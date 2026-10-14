@@ -45,7 +45,7 @@ Python 3.11+ (developed on 3.13), Node.js 20.19+ or 22.12+ (developed on 22), Gi
 
 ## Quick start
 ```bash
-git clone <https://github.com/fawaz-komo/reportx.git> reportx && cd reportx
+git clone https://github.com/fawaz-komo/reportx.git reportx && cd reportx
 # terminal 1: backend
 cd backend && python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt && cp .env.example .env
@@ -74,7 +74,7 @@ cd frontend
 cp .env.example .env     # VITE_API_URL=/api/v1 uses the dev proxy to http://127.0.0.1:8000
 npm install
 npm run dev              # development
-npm run typecheck && npm test && npm run build
+npm run typecheck && npm run lint && npm test && npm run build
 ```
 For a deployment where the frontend and API are on different origins, set `VITE_API_URL` to the full API URL at build time and add the frontend origin to the backend's `CORS_ORIGINS`.
 
@@ -93,7 +93,7 @@ docker compose exec backend python -m scripts.seed   # optional demo data
 ```bash
 cd backend && pytest                                           # SQLite
 TEST_DATABASE_URL=postgresql+psycopg2://user:pw@host/db pytest  # PostgreSQL (use a throwaway database)
-cd frontend && npm run typecheck && npm test && npm run build
+cd frontend && npm run typecheck && npm run lint && npm test && npm run build
 cd site && npm run build && npm test
 python e2e/smoke.py        # optional browser smoke test; needs a running stack, Playwright and Chromium
 ```
@@ -104,16 +104,18 @@ Implemented: Argon2id hashing; JWT access tokens that are revoked on sign-out an
 Limitations: no independent audit; no MFA or refresh tokens; the token is kept in `sessionStorage`; rate limiting is per process; uploads are not malware-scanned or encrypted by the app; no team sharing. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Deployment
+A read-only synthetic-data demo mode is described in [docs/DEMO.md](docs/DEMO.md).
+
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): static frontend and landing page on Vercel or GitHub Pages; Python backend on a host that runs servers (Render config included); PostgreSQL as a separate managed database; persistent storage for evidence; backups; checklist; custom domains. **GitHub Pages cannot run the backend or the database.**
 
 ## Repository layout
 ```
 backend/    FastAPI app, migrations (alembic/), tests, scripts/seed.py
-frontend/   the application UI
+frontend/   the application UI (Dockerfile and nginx.conf for container builds)
 site/       public landing page (static)
 e2e/        browser smoke test
 docs/       installation, deployment, license recommendation, roadmap
-deploy/     Compose env template, nginx config, Render blueprint
+deploy/     Compose env template, Render blueprints (full and read-only demo)
 .github/    CI, Pages workflow, issue and PR templates
 ```
 
