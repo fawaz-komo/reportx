@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Link2, Unlink } from 'lucide-react'
 import { api } from '../api/client'
 import { useGet, useMutate } from '../api/hooks'
-import type { EdgeNodeType, LinkedNode, Page, RelationType } from '../api/types'
+import type { EdgeNodeType, LinkedNode, Page, PickRecord, RelationType } from '../api/types'
 import { useToast } from './toast'
 import { Modal } from './Modal'
 import { Button, ConfidenceBadge, FormError, IconButton, SelectField, Spinner, entityPath } from './ui'
@@ -37,7 +37,7 @@ interface PickerProps {
   assessmentId: string
   title: string
   /** record type to pick from */
-  pick: { type: EdgeNodeType; path: string; label: (x: any) => string }
+  pick: { type: EdgeNodeType; path: string; label: (x: PickRecord) => string | undefined }
   exclude: string[]
   /** build the relationship from the chosen record */
   build: (chosenId: string) => { source_type: EdgeNodeType; source_id: string; target_type: EdgeNodeType; target_id: string; relation_type: RelationType }
@@ -47,10 +47,10 @@ interface PickerProps {
 /** Link an existing record: choose it from a list and create the stored relationship. */
 export function LinkPicker({ assessmentId, title, pick, exclude, build, onClose }: PickerProps) {
   const toast = useToast()
-  const list = useGet<Page<Record<string, any>>>(pick.path, { assessment_id: assessmentId, page_size: 200 })
+  const list = useGet<Page<PickRecord>>(pick.path, { assessment_id: assessmentId, page_size: 200 })
   const [chosen, setChosen] = useState('')
   const m = useMutate((id: string) => api.post('/relationships', build(id)))
-  const options = (list.data?.items ?? []).filter(x => !exclude.includes(x.id)).map(x => ({ value: x.id as string, label: pick.label(x) as string }))
+  const options = (list.data?.items ?? []).filter(x => !exclude.includes(x.id)).map(x => ({ value: x.id as string, label: pick.label(x) ?? '' }))
   return (
     <Modal title={title} eyebrow="LINK" onClose={onClose} size="sm" busy={m.isPending}
       footer={<><Button onClick={onClose} disabled={m.isPending}>Cancel</Button><Button variant="primary" loading={m.isPending} disabled={!chosen} onClick={() => m.mutate(chosen, { onSuccess: () => { toast('Linked.'); onClose() } })}><Link2 size={14} /> Link</Button></>}>

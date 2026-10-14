@@ -1,0 +1,34 @@
+# Render blueprint for a PUBLIC, READ-ONLY DEMO backend (copy to the repo root as render.yaml to use it).
+# Synthetic data only. The server refuses every write except sign-in/sign-out, and registration is closed.
+# Plans, disks and database limits change: check Render's current pricing before choosing. Free instances
+# sleep and free databases can expire; a persistent disk generally needs a paid web service. This file has
+# NOT been deployed from the development environment; verify the first deploy yourself.
+services:
+  - type: web
+    name: reportx-demo-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head && python -m scripts.seed
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
+    disk:
+      name: demo-evidence
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - { key: ENVIRONMENT, value: production }
+      - { key: PYTHON_VERSION, value: "3.13.0" }
+      - { key: DEMO_MODE, value: "true" }
+      - { key: DEMO_EMAIL, value: demo@reportx.example }
+      - { key: DEMO_PASSWORD, generateValue: true }   # used by the seed only; never shown, demo-login needs no password
+      - { key: STORAGE_DIR, value: /var/data/evidence }
+      - { key: DATABASE_URL, fromDatabase: { name: reportx-demo-db, property: connectionString } }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: CORS_ORIGINS, sync: false }            # your Vercel app URL, e.g. https://reportx-demo.vercel.app
+      - { key: ALLOW_REGISTRATION, value: "false" }
+      - { key: TRUST_PROXY_HEADERS, value: "true" }
+databases:
+  - name: reportx-demo-db
+    plan: basic-256mb

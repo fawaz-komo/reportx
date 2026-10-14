@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession, SettingsDep
-from app.core.errors import ConflictError, ForbiddenError, UnauthorizedError, ValidationFailed
+from app.core.errors import AppError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationFailed
 from app.core.logging import audit
 from app.core.ratelimit import client_ip
 from app.core.security import create_access_token, hash_password, needs_rehash, verify_password
@@ -73,6 +73,20 @@ def login(body: LoginRequest, request: Request, db: DbSession, settings: Setting
     return _token_response(user, settings)
 
 
+@router.post("/demo-login", response_model=TokenResponse, summary="Sign in as the demo user (demo mode only)")
+def demo_login(request: Request, db: DbSession, settings: SettingsDep):
+    if not settings.demo_mode:
+        raise NotFoundError("Resource")
+    request.app.state.limiters["login"].check(f"login:ip:{client_ip(request)}")
+    user = db.scalar(select(User).where(User.email == settings.demo_email.lower()))
+    if user is None or not user.is_active:
+        raise AppError("The demo data has not been set up on this server yet.", code="demo_unavailable", status_code=503)
+    user.last_login_at = datetime.now(timezone.utc)
+    db.commit()
+    audit(user.id, "demo_login", "user", user.id)
+    return _token_response(user, settings)
+
+
 @router.get("/me", response_model=UserRead, summary="Current user")
 def me(user: CurrentUser):
     return user
@@ -108,8 +122,10 @@ def change_password(body: ChangePasswordRequest, db: DbSession, user: CurrentUse
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Sign out of all sessions")
-def logout(db: DbSession, user: CurrentUser):
-    user.token_version += 1
-    db.commit()
+def logout(db: DbSession, user: CurrentUser, settings: SettingsDep):
+    # The demo account is shared, so signing out must not revoke other visitors' sessions.
+    if not settings.demo_mode:
+        user.token_version += 1
+        db.commit()
     audit(user.id, "logout", "user", user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -4,10 +4,16 @@ import { GitBranch } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
 import { fieldErrorLookup } from '../lib/forms'
+import { useMeta } from '../api/meta'
+import type { TokenResponse } from '../api/types'
+import { api } from '../api/client'
 import { Button, FormError, TextField } from '../components/ui'
 
 export default function Login() {
-  const { status, login, register, sessionExpired } = useAuth()
+  const { status, login, register, sessionExpired, adoptToken } = useAuth()
+  const meta = useMeta()
+  const demo = meta.data?.demo_mode === true
+  const registrationOpen = meta.data?.registration_open !== false
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [f, setF] = useState({ email: '', password: '', display_name: '', organization: '' })
   const [pending, setPending] = useState(false)
@@ -25,6 +31,13 @@ export default function Login() {
     } catch (x) { setError(x instanceof ApiError ? x : new ApiError(0, 'unknown', 'Unexpected error.')) }
     finally { setPending(false) }
   }
+  const tryDemo = async () => {
+    if (pending) return
+    setPending(true); setError(null)
+    try { adoptToken(await api.post<TokenResponse>('/auth/demo-login', {}, false)) }
+    catch (x) { setError(x instanceof ApiError ? x : new ApiError(0, 'unknown', 'Unexpected error.')) }
+    finally { setPending(false) }
+  }
   return (
     <div className="auth-page">
       <main className="auth-card">
@@ -32,6 +45,12 @@ export default function Login() {
         <h1>{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
         <p className="auth-tagline">From raw evidence to actionable intelligence.</p>
         {sessionExpired && mode === 'login' && <div className="form-error" role="alert"><strong>Your session expired. Please sign in again.</strong></div>}
+        {demo && (
+          <div className="banner-readonly" role="status">
+            <strong>Public demo.</strong> Synthetic sample data only, and the server blocks all edits.
+            <div style={{ marginTop: 10 }}><Button type="button" variant="primary" block loading={pending} onClick={() => void tryDemo()}>Try the demo</Button></div>
+          </div>
+        )}
         <form onSubmit={submit}>
           {mode === 'register' && <TextField label="Your name" required autoComplete="name" value={f.display_name} onChange={set('display_name')} error={err('display_name')} />}
           <TextField label="Email" type="email" required autoComplete="email" value={f.email} onChange={set('email')} error={err('email')} data-autofocus autoFocus />
@@ -41,9 +60,9 @@ export default function Login() {
           <FormError error={error} />
           <Button type="submit" variant="primary" block loading={pending}>{mode === 'login' ? 'Sign in' : 'Create account'}</Button>
         </form>
-        <button className="text-link center" onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError(null) }}>
+        {registrationOpen && <button className="text-link center" onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError(null) }}>
           {mode === 'login' ? 'New to ReportX? Create an account' : 'Already have an account? Sign in'}
-        </button>
+        </button>}
       </main>
     </div>
   )

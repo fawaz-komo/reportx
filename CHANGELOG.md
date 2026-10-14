@@ -2,6 +2,11 @@
 All notable changes are recorded here. Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Read-only public demo mode (`DEMO_MODE`): server refuses writes, one-click `demo-login`, public `/meta`, demo banner and "Try the demo" button
+- `deploy/render-demo.yaml` and `docs/DEMO.md`
+### Changed
+- Apache-2.0 licence (`LICENSE`, `NOTICE`); CI action versions bumped; ESLint added to the frontend
 
 ## [0.2.0] - 2026-10-12
 First full-stack release.

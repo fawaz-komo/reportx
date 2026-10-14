@@ -26,6 +26,7 @@ const readStored = (): string | null => { try { return localStorage.getItem(KEY)
 export function ActiveAssessmentProvider({ children }: { children: ReactNode }) {
   const q = useGet<Page<Assessment>>('/assessments', { page_size: 100, archived: 'include', sort: 'updated_at', order: 'desc' })
   const [storedId, setStoredId] = useState<string | null>(readStored)
+  const { refetch } = q
   const assessments = useMemo(() => q.data?.items ?? [], [q.data])
 
   const active = useMemo(() => {
@@ -44,8 +45,8 @@ export function ActiveAssessmentProvider({ children }: { children: ReactNode }) 
 
   const value = useMemo<Value>(() => ({
     assessments, active, activeId: active?.id ?? null, loading: q.isLoading, error: q.error,
-    readOnly: !!active?.is_archived, select, refetch: () => { void q.refetch() },
-  }), [assessments, active, q.isLoading, q.error, select, q])
+    readOnly: !!active?.is_archived, select, refetch: () => { void refetch() },
+  }), [assessments, active, q.isLoading, q.error, refetch, select])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

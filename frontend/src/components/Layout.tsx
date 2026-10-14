@@ -10,6 +10,7 @@ import { CommandPalette } from './CommandPalette'
 import { AssessmentFormModal } from './forms'
 import { DemoBadge, ErrorState, IconButton, Spinner } from './ui'
 import { humanize } from '../lib/format'
+import { useMeta } from '../api/meta'
 
 const NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE', end: true },
@@ -75,6 +76,7 @@ function AssessmentSwitcher({ collapsed }: { collapsed: boolean }) {
 export default function Layout() {
   const { user, logout } = useAuth()
   const { active, readOnly, error, refetch, loading } = useActiveAssessment()
+  const meta = useMeta()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [navOpen, setNavOpen] = useState(false)
   const [palette, setPalette] = useState(false)
@@ -137,6 +139,7 @@ export default function Layout() {
             <div className="avatar small" aria-hidden title={user?.display_name}>{initials}</div>
           </div>
         </header>
+        {meta.data?.demo_mode && <div className="banner-readonly" role="status"><strong>Public demo.</strong> Everything here is synthetic sample data and the server blocks all edits. Run ReportX yourself to create and change data.</div>}
         {readOnly && active && <div className="banner-readonly" role="status"><Archive size={15} aria-hidden /> <strong>{active.name}</strong> is archived and read-only. <Link to={`/assessments/${active.id}`}>Unarchive it</Link> to make changes.</div>}
         <main id="main" className="page-content" tabIndex={-1}>
           {error && !loading ? <ErrorState error={error} onRetry={refetch} /> : loading ? <Spinner /> : <Outlet />}
