@@ -3,7 +3,7 @@
 
 ## Checks I actually ran
 - [ ] `cd backend && pytest` (and against PostgreSQL if models/queries changed)
-- [ ] `cd frontend && npm run typecheck && npm test && npm run build`
+- [ ] `cd frontend && npm run typecheck && npm run lint && npm test && npm run build`
 - [ ] `cd site && npm run build && npm test` (if the site changed)
 
 ## Security checklist

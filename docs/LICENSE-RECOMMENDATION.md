@@ -1,6 +1,6 @@
-# License recommendation
+# License
 
-**No license has been applied.** Until the owner adds a `LICENSE` file, the code is "all rights reserved": people can read it on GitHub but have no permission to copy, modify or redistribute it. Choosing a license is the author's decision and should be made deliberately. This page explains the common options. It is not legal advice.
+ReportX is licensed under the **Apache License 2.0** (see [LICENSE](../LICENSE) and [NOTICE](../NOTICE)). This page records the options that were considered and what each implies. It is not legal advice.
 
 ## Recommendation
 For a portfolio and community tool whose goal is adoption and contribution, **Apache-2.0** is the recommended default. Choose **MIT** if you want the shortest, simplest text. Choose **AGPL-3.0** only if you specifically want to prevent others from running a modified, closed-source hosted version.
@@ -17,4 +17,3 @@ For a portfolio and community tool whose goal is adoption and contribution, **Ap
 - Dependencies keep their own licenses; check them before redistributing builds.
 - If you accept outside contributions, contributors license their work under the project license (inbound = outbound). Consider asking for a `Signed-off-by` (DCO) line.
 - The synthetic demo data and screenshots are generated for this project and carry the project license.
-- After choosing: add `LICENSE`, update the License section of `README.md`, add the license to `package.json` / `pyproject.toml`, and update the landing-page footer text in `site/src/main.js`.
