@@ -16,6 +16,9 @@ export type Confidence = 'confirmed' | 'inferred' | 'unverified'
 export type ReportTemplate = 'standard' | 'technical' | 'retest'
 export type ReportStatus = 'draft' | 'final'
 
+/** Fields the record pickers read from list endpoints (a subset of Asset, Finding, Evidence and Service). */
+export interface PickRecord { id: string; name?: string; title?: string; filename?: string; display_id?: string; port?: number; protocol?: string }
+
 export interface Page<T> { items: T[]; total: number; page: number; page_size: number; pages: number }
 
 export interface Preferences { page_size: 10 | 25 | 50 | 100; report_author: string }
@@ -135,3 +138,5 @@ export interface DashboardStats {
   recent_assessments: Assessment[]; recent_findings: RecentItem[]; recent_activity: RecentItem[]
   assessment_progress: AssessmentProgress[]; outstanding_tasks: OutstandingTask[]; outstanding_total: number
 }
+
+export interface MetaInfo { version: string; demo_mode: boolean; registration_open: boolean }

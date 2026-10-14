@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.db import get_db
-from app.core.errors import UnauthorizedError
+from app.core.errors import ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
 from app.models import User
 
@@ -46,6 +46,19 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+DEMO_WRITABLE_PATHS = {"/api/v1/auth/login", "/api/v1/auth/demo-login", "/api/v1/auth/logout"}
+
+
+def demo_read_only_guard(request: Request, settings: SettingsDep) -> None:
+    """In demo mode the server refuses every write except signing in and out. This is enforced here,
+    not in the UI, so hiding buttons is never the protection."""
+    if settings.demo_mode and request.method not in SAFE_METHODS and request.url.path not in DEMO_WRITABLE_PATHS:
+        raise ForbiddenError(
+            "This is a read-only public demo, so changes are disabled. Run ReportX yourself to create and edit data.",
+            code="demo_read_only",
+        )
 
 
 @dataclass

@@ -19,7 +19,7 @@ Follow the [README](README.md#quick-start). Install `backend/requirements-dev.tx
 ## Checks
 ```bash
 cd backend && pytest
-cd frontend && npm run typecheck && npm test && npm run build
+cd frontend && npm run typecheck && npm run lint && npm test && npm run build
 cd site && npm run build && npm test
 ```
 Database changes need an Alembic migration (`alembic revision --autogenerate -m "..."`, then review it). Run the suite against PostgreSQL too when touching models or queries (`TEST_DATABASE_URL`).

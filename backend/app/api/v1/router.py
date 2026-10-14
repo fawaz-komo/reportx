@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_current_user
-from app.api.v1 import assessments, assets, auth, dashboard, evidence, findings, graph, notes, relationships, reports
+from app.api.deps import demo_read_only_guard, get_current_user
+from app.api.v1 import assessments, assets, auth, dashboard, evidence, findings, graph, meta, notes, relationships, reports
 
-api_router = APIRouter()
+api_router = APIRouter(dependencies=[Depends(demo_read_only_guard)])
+api_router.include_router(meta.router)
 api_router.include_router(auth.router)
 
 protected = APIRouter(dependencies=[Depends(get_current_user)])
