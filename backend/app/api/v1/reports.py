@@ -12,6 +12,7 @@ from app.core.logging import audit
 from app.models import Asset, Evidence, Finding, Remediation, Report
 from app.schemas.common import Page
 from app.schemas.report import ReportCreate, ReportPreview, ReportRead, ReportUpdate
+from app.services import report_pdf
 from app.services import reports as svc
 from app.services.access import get_assessment, get_record, ilike_any, owned_select, page_response, paginate
 
@@ -127,12 +128,12 @@ def preview_report(report_id: str, db: DbSession, user: CurrentUser):
     )
 
 
-@router.get("/{report_id}/export", summary="Export the report as Markdown or HTML (always rendered from current data)")
+@router.get("/{report_id}/export", summary="Export the report as Markdown, HTML or PDF (always rendered from current data)")
 def export_report(
     report_id: str,
     db: DbSession,
     user: CurrentUser,
-    format: Annotated[Literal["markdown", "html"], Query()] = "markdown",
+    format: Annotated[Literal["markdown", "html", "pdf"], Query()] = "markdown",
 ):
     report = get_record(db, user, Report, report_id)
     data = svc.build_report_data(db, report)
@@ -141,6 +142,8 @@ def export_report(
     audit(user.id, "export", "report", report.id, assessment_id=report.assessment_id, format=format)
     if format == "html":
         body, media, ext = svc.to_html(blocks, report.title), "text/html; charset=utf-8", "html"
+    elif format == "pdf":
+        body, media, ext = report_pdf.to_pdf(blocks, report.title, report.author or ""), "application/pdf", "pdf"
     else:
         body, media, ext = svc.to_markdown(blocks), "text/markdown; charset=utf-8", "md"
     return Response(
