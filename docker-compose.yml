@@ -21,6 +21,13 @@ services:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY (>= 32 chars) in .env}
       CORS_ORIGINS: http://localhost:8080
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      # Optional provider sign-in (docs/SIGN-IN.md). Empty means off; the password login is unaffected.
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+      FRONTEND_URL: ${FRONTEND_URL:-}
+      OAUTH_GOOGLE_CLIENT_ID: ${OAUTH_GOOGLE_CLIENT_ID:-}
+      OAUTH_GOOGLE_CLIENT_SECRET: ${OAUTH_GOOGLE_CLIENT_SECRET:-}
+      OAUTH_GITHUB_CLIENT_ID: ${OAUTH_GITHUB_CLIENT_ID:-}
+      OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_GITHUB_CLIENT_SECRET:-}
       TRUST_PROXY_HEADERS: "true"
     volumes: [evidence:/data/evidence]
   frontend:

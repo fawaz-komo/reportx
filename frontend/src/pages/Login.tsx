@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
 import { fieldErrorLookup } from '../lib/forms'
 import { useMeta } from '../api/meta'
+import { oauthErrorMessage, oauthStartUrl, PROVIDER_LABELS } from '../lib/oauth'
 import type { TokenResponse } from '../api/types'
 import { api } from '../api/client'
 import { Button, FormError, TextField } from '../components/ui'
@@ -13,6 +14,12 @@ export default function Login() {
   const { status, login, register, sessionExpired, adoptToken } = useAuth()
   const meta = useMeta()
   const demo = meta.data?.demo_mode === true
+  const providers = meta.data?.oauth_providers ?? []
+  const [oauthError] = useState(() => {
+    const code = new URLSearchParams(window.location.hash.slice(1)).get('oauth_error')
+    if (code) window.history.replaceState(null, '', window.location.pathname)
+    return oauthErrorMessage(code)
+  })
   const registrationOpen = meta.data?.registration_open !== false
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [f, setF] = useState({ email: '', password: '', display_name: '', organization: '' })
@@ -50,6 +57,17 @@ export default function Login() {
             <strong>Public demo.</strong> Synthetic sample data only, and the server blocks all edits.
             <div style={{ marginTop: 10 }}><Button type="button" variant="primary" block loading={pending} onClick={() => void tryDemo()}>Try the demo</Button></div>
           </div>
+        )}
+        {oauthError && <div className="form-error" role="alert"><strong>{oauthError}</strong></div>}
+        {providers.length > 0 && (
+          <>
+            <div className="oauth-buttons">
+              {providers.map(p => (
+                <a key={p} className="btn secondary block" href={oauthStartUrl(p)}>Continue with {PROVIDER_LABELS[p]}</a>
+              ))}
+            </div>
+            <div className="oauth-divider" role="separator"><span>or use email</span></div>
+          </>
         )}
         <form onSubmit={submit}>
           {mode === 'register' && <TextField label="Your name" required autoComplete="name" value={f.display_name} onChange={set('display_name')} error={err('display_name')} />}

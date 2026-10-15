@@ -3,6 +3,8 @@ All notable changes are recorded here. Format based on [Keep a Changelog](https:
 
 ## [Unreleased]
 ### Added
+- Optional sign-in with Google, GitHub and Apple (OAuth 2.0 + PKCE), off unless configured; email/password unchanged. See `docs/SIGN-IN.md`
+- Migration `0002`: `oauth_identities`, `oauth_login_codes`, nullable `users.password_hash`
 - Read-only public demo mode (`DEMO_MODE`): server refuses writes, one-click `demo-login`, public `/meta`, demo banner and "Try the demo" button
 - `deploy/render-demo.yaml` and `docs/DEMO.md`
 ### Changed

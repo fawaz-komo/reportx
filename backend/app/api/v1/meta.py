@@ -13,4 +13,5 @@ def server_meta(request: Request):
         "version": request.app.version,
         "demo_mode": settings.demo_mode,
         "registration_open": settings.allow_registration and not settings.demo_mode,
+        "oauth_providers": settings.oauth_providers,
     }

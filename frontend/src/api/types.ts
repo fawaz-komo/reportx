@@ -25,6 +25,7 @@ export interface Preferences { page_size: 10 | 25 | 50 | 100; report_author: str
 export interface User {
   id: string; email: string; display_name: string; organization: string | null
   preferences: Preferences; created_at: string; last_login_at: string | null
+  has_password: boolean
 }
 export interface TokenResponse { access_token: string; token_type: 'bearer'; expires_at: string; user: User }
 
@@ -139,4 +140,5 @@ export interface DashboardStats {
   assessment_progress: AssessmentProgress[]; outstanding_tasks: OutstandingTask[]; outstanding_total: number
 }
 
-export interface MetaInfo { version: string; demo_mode: boolean; registration_open: boolean }
+export type OAuthProvider = 'google' | 'github' | 'apple'
+export interface MetaInfo { version: string; demo_mode: boolean; registration_open: boolean; oauth_providers: OAuthProvider[] }

@@ -38,12 +38,12 @@ export default function Settings() {
         </form>
       </Card>
       <Card title="Password and sessions">
-        <form onSubmit={e => { e.preventDefault(); changePw.mutate(pw, { onSuccess: t => { adoptToken(t); setPw({ current_password: '', new_password: '' }); toast('Password changed. Other sessions were signed out.') } }) }}>
+        {user?.has_password ? <form onSubmit={e => { e.preventDefault(); changePw.mutate(pw, { onSuccess: t => { adoptToken(t); setPw({ current_password: '', new_password: '' }); toast('Password changed. Other sessions were signed out.') } }) }}>
           <TextField label="Current password" type="password" autoComplete="current-password" required value={pw.current_password} onChange={e => setPw(p => ({ ...p, current_password: e.target.value }))} error={pwe('current_password')} />
           <TextField label="New password" type="password" autoComplete="new-password" required minLength={12} value={pw.new_password} onChange={e => setPw(p => ({ ...p, new_password: e.target.value }))} error={pwe('new_password')} hint="At least 12 characters." />
           <FormError error={changePw.error} />
           <Button type="submit" variant="primary" loading={changePw.isPending}>Change password</Button>
-        </form>
+        </form> : <p className="muted-text">This account signs in with an external provider (Google, GitHub or Apple), so it has no ReportX password.</p>}
         <hr className="rule" />
         <p className="muted-text">Signing out ends your session on every device.</p>
         <Button onClick={() => void logout()}>Sign out everywhere</Button>

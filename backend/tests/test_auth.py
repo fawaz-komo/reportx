@@ -10,7 +10,9 @@ def test_register_login_me(client):
 
 def test_password_is_hashed_never_returned(client, app):
     api = register(client)
-    assert "password" not in str(api.get("/auth/me").json()).lower().replace("display_name", "")
+    me = api.get("/auth/me").json()
+    assert me["has_password"] is True  # a boolean flag only; the hash and the password are never returned
+    assert "password" not in str({k: v for k, v in me.items() if k != "has_password"}).lower()
     from app.models import User
     with app.state.sessionmaker() as db:
         u = db.query(User).one()

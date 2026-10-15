@@ -65,7 +65,7 @@ def login(body: LoginRequest, request: Request, db: DbSession, settings: Setting
     if user is None or not ok or not user.is_active:
         audit(None, "login_failed", "user", None, ip=ip)
         raise UnauthorizedError("Incorrect email or password.")
-    if needs_rehash(user.password_hash):
+    if user.password_hash and needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
     user.last_login_at = datetime.now(timezone.utc)
     db.commit()
@@ -110,6 +110,8 @@ def update_me(body: UserUpdate, db: DbSession, user: CurrentUser):
 @router.post("/change-password", response_model=TokenResponse, summary="Change password (invalidates other sessions)")
 def change_password(body: ChangePasswordRequest, db: DbSession, user: CurrentUser, settings: SettingsDep, request: Request):
     request.app.state.limiters["login"].check(f"chpw:{user.id}")
+    if not user.password_hash:
+        raise ValidationFailed("This account signs in through an external provider and has no password.", field="current_password")
     if not verify_password(body.current_password, user.password_hash):
         raise ValidationFailed("Current password is incorrect.", field="current_password")
     if body.new_password == body.current_password:
