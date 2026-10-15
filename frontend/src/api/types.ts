@@ -140,3 +140,11 @@ export interface DashboardStats {
 }
 
 export interface MetaInfo { version: string; demo_mode: boolean; registration_open: boolean }
+
+export interface NmapImportPort { port: number; protocol: string; name: string; version: string | null; action: 'new' | 'update' | 'unchanged' }
+export interface NmapImportHost { name: string; address: string; action: 'new' | 'existing'; ports: NmapImportPort[] }
+export interface NmapImportResult {
+  committed: boolean
+  counts: { hosts_new: number; hosts_existing: number; services_new: number; services_updated: number; services_unchanged: number; skipped_hosts: number; skipped_ports: number }
+  hosts: NmapImportHost[]; hosts_listed: number; hosts_truncated: boolean
+}
