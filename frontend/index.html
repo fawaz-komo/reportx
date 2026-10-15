@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0e13" />
     <meta name="description" content="ReportX: from raw evidence to actionable intelligence." />
+    <script>
+      // Apply the saved theme before first paint so there is no flash of the wrong colours.
+      try { var p = localStorage.getItem('reportx.theme'); var light = p === 'light' || ((p !== 'dark') && window.matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.dataset.theme = light ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    </script>
     <title>ReportX | Security Workspace</title>
   </head>
   <body>

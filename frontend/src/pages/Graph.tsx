@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import cytoscape, { type Core, type ElementDefinition } from 'cytoscape'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useResolvedTheme } from '../lib/theme'
 import { ExternalLink, Link2, Maximize2, Network, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import { useGet, useMutate } from '../api/hooks'
@@ -16,6 +17,31 @@ const TYPE_COLOR: Record<NodeType, string> = {
 }
 const SEV_COLOR: Record<Severity, string> = { critical: '#ff5d73', high: '#fa8a5a', medium: '#e6bd69', low: '#65a8ff', informational: '#8793a4' }
 const trunc = (s: string, n = 26) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
+
+interface GraphColors { label: string; bg: string; edge: string; edgeLabel: string; selected: string }
+
+/** Chrome colours come from the active theme (see theme.css) so the graph is readable in light and dark. */
+function readColors(): GraphColors {
+  const css = getComputedStyle(document.documentElement)
+  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
+  return { label: v('--graph-label', '#c5cfdb'), bg: v('--graph-bg', '#0b0e13'), edge: v('--graph-edge', '#3a4658'), edgeLabel: v('--graph-edge-label', '#8793a4'), selected: v('--graph-selected', '#ffffff') }
+}
+
+function graphStyle(c: GraphColors): cytoscape.StylesheetJson {
+  return [
+        { selector: 'node', style: { 'background-color': 'data(color)', label: 'data(label)', color: c.label, 'font-size': 11, 'text-valign': 'bottom', 'text-margin-y': 4, width: 22, height: 22, 'border-width': 1, 'border-color': c.bg, 'text-outline-width': 2, 'text-outline-color': c.bg } },
+        { selector: 'node[type = "assessment"]', style: { shape: 'round-rectangle', width: 34, height: 26 } },
+        { selector: 'node[type = "finding"]', style: { shape: 'diamond', width: 26, height: 26 } },
+        { selector: 'node[type = "evidence"]', style: { shape: 'round-rectangle' } },
+        { selector: 'node[type = "note"]', style: { shape: 'rectangle', width: 16, height: 16 } },
+        { selector: 'edge', style: { width: 1.2, 'line-color': c.edge, 'target-arrow-color': c.edge, 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'arrow-scale': 0.8, opacity: 0.85 } },
+        { selector: 'edge[structural = 0]', style: { label: 'data(label)', 'font-size': 8, color: c.edgeLabel, 'text-rotation': 'autorotate', 'text-background-color': c.bg, 'text-background-opacity': 0.8, 'text-background-padding': '2px', width: 1.8, 'line-color': '#65a8ff', 'target-arrow-color': '#65a8ff' } },
+        { selector: 'edge[conf = "inferred"]', style: { 'line-style': 'dashed' } },
+        { selector: 'edge[conf = "unverified"]', style: { 'line-style': 'dotted', 'line-color': '#e6bd69', 'target-arrow-color': '#e6bd69' } },
+        { selector: ':selected', style: { 'border-width': 3, 'border-color': c.selected, 'line-color': c.selected, 'target-arrow-color': c.selected } },
+        { selector: '.faded', style: { opacity: 0.12 } },
+  ]
+}
 
 export default function Graph() {
   return <NeedsAssessment>{a => <GraphView assessmentId={a.id} readOnly={a.readOnly} />}</NeedsAssessment>
@@ -91,6 +117,7 @@ function GraphView({ assessmentId, readOnly }: { assessmentId: string; readOnly:
 
 function Canvas({ data, selected, onSelect }: { data: GraphResponse; selected: string | null; onSelect: (id: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null)
+  const theme = useResolvedTheme()
   const cy = useRef<Core | null>(null)
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
@@ -108,19 +135,7 @@ function Canvas({ data, selected, onSelect }: { data: GraphResponse; selected: s
       wheelSensitivity: 0.25,
       minZoom: 0.1,
       maxZoom: 3,
-      style: [
-        { selector: 'node', style: { 'background-color': 'data(color)', label: 'data(label)', color: '#c5cfdb', 'font-size': 11, 'text-valign': 'bottom', 'text-margin-y': 4, width: 22, height: 22, 'border-width': 1, 'border-color': '#0b0e13', 'text-outline-width': 2, 'text-outline-color': '#0b0e13' } },
-        { selector: 'node[type = "assessment"]', style: { shape: 'round-rectangle', width: 34, height: 26 } },
-        { selector: 'node[type = "finding"]', style: { shape: 'diamond', width: 26, height: 26 } },
-        { selector: 'node[type = "evidence"]', style: { shape: 'round-rectangle' } },
-        { selector: 'node[type = "note"]', style: { shape: 'rectangle', width: 16, height: 16 } },
-        { selector: 'edge', style: { width: 1.2, 'line-color': '#3a4658', 'target-arrow-color': '#3a4658', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'arrow-scale': 0.8, opacity: 0.85 } },
-        { selector: 'edge[structural = 0]', style: { label: 'data(label)', 'font-size': 8, color: '#8793a4', 'text-rotation': 'autorotate', 'text-background-color': '#0b0e13', 'text-background-opacity': 0.8, 'text-background-padding': '2px', width: 1.8, 'line-color': '#65a8ff', 'target-arrow-color': '#65a8ff' } },
-        { selector: 'edge[conf = "inferred"]', style: { 'line-style': 'dashed' } },
-        { selector: 'edge[conf = "unverified"]', style: { 'line-style': 'dotted', 'line-color': '#e6bd69', 'target-arrow-color': '#e6bd69' } },
-        { selector: ':selected', style: { 'border-width': 3, 'border-color': '#ffffff', 'line-color': '#ffffff', 'target-arrow-color': '#ffffff' } },
-        { selector: '.faded', style: { opacity: 0.12 } },
-      ],
+      style: graphStyle(readColors()),
       layout: { name: 'cose', animate: false, nodeRepulsion: () => 200000, idealEdgeLength: () => 90, nodeOverlap: 30, gravity: 0.4, numIter: 2000, randomize: true, fit: true, padding: 40 },
     })
     instance.on('tap', 'node', e => onSelectRef.current(e.target.id()))
@@ -128,6 +143,8 @@ function Canvas({ data, selected, onSelect }: { data: GraphResponse; selected: s
     cy.current = instance
     return () => { instance.destroy(); cy.current = null }
   }, [elements])
+
+  useEffect(() => { cy.current?.style(graphStyle(readColors())) }, [theme]) // restyle in place: no re-layout
 
   useEffect(() => {
     const c = cy.current

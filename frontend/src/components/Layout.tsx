@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen, Boxes, ChevronDown, ChevronRight, FileText, FolderOpen, GitBranch, LayoutDashboard, LogOut, Menu, Network,
-  PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, ShieldAlert, Target, Briefcase, Archive,
+  Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Sun, ShieldAlert, Target, Briefcase, Archive,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { useActiveAssessment } from '../auth/ActiveAssessment'
@@ -11,6 +11,7 @@ import { AssessmentFormModal } from './forms'
 import { DemoBadge, ErrorState, IconButton, Spinner } from './ui'
 import { humanize } from '../lib/format'
 import { useMeta } from '../api/meta'
+import { setPreference, useResolvedTheme } from '../lib/theme'
 
 const NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE', end: true },
@@ -77,6 +78,7 @@ export default function Layout() {
   const { user, logout } = useAuth()
   const { active, readOnly, error, refetch, loading } = useActiveAssessment()
   const meta = useMeta()
+  const theme = useResolvedTheme()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [navOpen, setNavOpen] = useState(false)
   const [palette, setPalette] = useState(false)
@@ -136,6 +138,9 @@ export default function Layout() {
             <button className="search-trigger" onClick={() => setPalette(true)} aria-label="Search (Ctrl or Command K)">
               <Search size={15} aria-hidden /><span>Search anything…</span><kbd>Ctrl K</kbd>
             </button>
+            <IconButton label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} className="theme-toggle" onClick={() => setPreference(theme === 'light' ? 'dark' : 'light')}>
+              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+            </IconButton>
             <div className="avatar small" aria-hidden title={user?.display_name}>{initials}</div>
           </div>
         </header>
