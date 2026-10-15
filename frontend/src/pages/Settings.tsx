@@ -3,12 +3,14 @@ import { api, API_URL } from '../api/client'
 import { useMutate } from '../api/hooks'
 import type { TokenResponse, User } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { setPreference, useThemePreference } from '../lib/theme'
 import { useToast } from '../components/toast'
 import { Button, Card, FormError, PageHeading, SelectField, TextField } from '../components/ui'
 import { fieldErrorLookup } from '../lib/forms'
 
 export default function Settings() {
   const { user, setUser, adoptToken, logout } = useAuth()
+  const themePref = useThemePreference()
   const toast = useToast()
   const [profile, setProfile] = useState({ display_name: user?.display_name ?? '', organization: user?.organization ?? '' })
   const [prefs, setPrefs] = useState({ page_size: String(user?.preferences.page_size ?? 25), report_author: user?.preferences.report_author ?? '' })
@@ -36,6 +38,13 @@ export default function Settings() {
           <FormError error={savePrefs.error} />
           <Button type="submit" variant="primary" loading={savePrefs.isPending}>Save preferences</Button>
         </form>
+      </Card>
+      <Card title="Appearance" subtitle="Saved in this browser only.">
+        <div className="theme-options" role="radiogroup" aria-label="Theme">
+          {([['system', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']] as const).map(([value, label]) => (
+            <label key={value}><input type="radio" name="theme" value={value} checked={themePref === value} onChange={() => setPreference(value)} /><span>{label}</span></label>
+          ))}
+        </div>
       </Card>
       <Card title="Password and sessions">
         <form onSubmit={e => { e.preventDefault(); changePw.mutate(pw, { onSuccess: t => { adoptToken(t); setPw({ current_password: '', new_password: '' }); toast('Password changed. Other sessions were signed out.') } }) }}>
