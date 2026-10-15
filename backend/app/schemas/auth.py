@@ -43,6 +43,7 @@ class UserRead(ORMModel):
     preferences: dict
     created_at: datetime
     last_login_at: datetime | None
+    has_password: bool = True
 
     @field_validator("preferences", mode="before")
     @classmethod

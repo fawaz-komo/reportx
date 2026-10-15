@@ -8,6 +8,7 @@ import Layout from './components/Layout'
 import { ToastProvider } from './components/toast'
 import { ErrorState, Spinner } from './components/ui'
 import Login from './pages/Login'
+import AuthCallback from './pages/AuthCallback'
 import Overview from './pages/Overview'
 import Assessments from './pages/Assessments'
 import Findings from './pages/Findings'
@@ -43,6 +44,7 @@ export default function App() {
           <AuthProvider>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
               <Route element={<Protected />}>
                 <Route index element={<Overview />} />
                 <Route path="assessments" element={<Assessments />} />

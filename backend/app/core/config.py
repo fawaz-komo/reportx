@@ -52,6 +52,20 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     demo_email: str = "demo@reportx.example"
 
+    # Optional sign-in with Google, GitHub and Apple. A provider is offered only when fully configured.
+    # PUBLIC_API_URL is this server's public origin (used to build the provider callback URL);
+    # FRONTEND_URL is the web app's origin (where the browser is sent after sign-in).
+    public_api_url: str = ""
+    frontend_url: str = ""
+    oauth_google_client_id: str = ""
+    oauth_google_client_secret: str = ""
+    oauth_github_client_id: str = ""
+    oauth_github_client_secret: str = ""
+    oauth_apple_client_id: str = ""  # the Apple "Services ID"
+    oauth_apple_team_id: str = ""
+    oauth_apple_key_id: str = ""
+    oauth_apple_private_key: str = ""  # PEM contents of the .p8 key; "\n" sequences are accepted
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -74,10 +88,34 @@ class Settings(BaseSettings):
             )
         return value
 
+    @property
+    def oauth_providers(self) -> list[str]:
+        if self.demo_mode:
+            return []  # the public demo uses its own shared account only
+        out = []
+        if self.oauth_google_client_id and self.oauth_google_client_secret:
+            out.append("google")
+        if self.oauth_github_client_id and self.oauth_github_client_secret:
+            out.append("github")
+        if self.oauth_apple_client_id and self.oauth_apple_team_id and self.oauth_apple_key_id and self.oauth_apple_private_key:
+            out.append("apple")
+        return out
+
     def finalize(self) -> "Settings":
         """Apply environment-specific safety checks. Called once at app start-up."""
         if self.demo_mode:
             self.allow_registration = False
+        self.public_api_url = self.public_api_url.strip().rstrip("/")
+        self.frontend_url = self.frontend_url.strip().rstrip("/")
+        self.oauth_apple_private_key = self.oauth_apple_private_key.replace("\\n", "\n")
+        if self.oauth_providers:
+            for name, value in (("PUBLIC_API_URL", self.public_api_url), ("FRONTEND_URL", self.frontend_url)):
+                if not value.startswith(("https://", "http://")):
+                    raise ValueError(f"{name} must be set to an http(s) URL when a sign-in provider is configured.")
+                if self.environment == "production" and not value.startswith("https://"):
+                    raise ValueError(f"{name} must use https in production when a sign-in provider is configured.")
+            if "apple" in self.oauth_providers and not self.public_api_url.startswith("https://"):
+                raise ValueError("Sign in with Apple requires PUBLIC_API_URL to be an https URL.")
         if "*" in self.cors_origins:
             raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed.")
         if self.environment == "production":
