@@ -36,7 +36,7 @@ def test_exports_have_correct_types_and_use_latest_data(api, world):
     api.ok("PATCH", f"/assessments/{world['aid']}", json={"scope": "Updated scope text"})
     again = export(api, rep["id"])
     assert "Blind SQL injection (updated)" in again.text and "Updated scope text" in again.text and "Critical" in again.text
-    assert api.get(f"/reports/{rep['id']}/export", params={"format": "pdf"}).status_code == 422
+    assert api.get(f"/reports/{rep['id']}/export", params={"format": "docx"}).status_code == 422
 
 
 def test_report_contains_only_selected_and_own_assessment_data(api, world):
