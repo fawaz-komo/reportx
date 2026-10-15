@@ -20,7 +20,9 @@ Implemented:
 - **Dashboard** derived from stored data (nothing hard-coded)
 - REST API under `/api/v1` with pagination, filtering, search, OpenAPI docs at `/docs`, Alembic migrations, SQLite for development and PostgreSQL for production
 
-Planned, **not** implemented: AI-assisted analysis, PDF export, multi-factor auth and refresh tokens, team sharing, scanner imports, malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
+Reports export as Markdown, HTML and PDF (standard PDF fonts only, so characters outside Windows-1252 print as `?`). Nmap XML (`nmap -oX`) can be imported into assets and services with a preview step; other scanner formats are not supported.
+
+Planned, **not** implemented: AI-assisted analysis, multi-factor auth and refresh tokens, team sharing, other scanner imports, malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
 
 ## Architecture
 ```
