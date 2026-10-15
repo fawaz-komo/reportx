@@ -48,11 +48,11 @@ function Builder({ report }: { report: Report }) {
     title: draft.title, template: draft.template, status: draft.status, author: draft.author, executive_summary: draft.executive_summary,
     methodology: draft.methodology, finding_ids: draft.finding_ids, asset_ids: draft.asset_ids, evidence_ids: draft.evidence_ids, remediation_ids: draft.remediation_ids,
   }, { onSuccess: () => toast('Report saved.') })
-  const exportAs = async (format: 'markdown' | 'html') => {
+  const exportAs = async (format: 'markdown' | 'html' | 'pdf') => {
     setExportErr(null)
     try {
       const { blob, filename } = await api.blob(`/reports/${report.id}/export`, { format })
-      saveBlob(blob, filename ?? `report.${format === 'html' ? 'html' : 'md'}`)
+      saveBlob(blob, filename ?? `report.${format === 'html' ? 'html' : format === 'pdf' ? 'pdf' : 'md'}`)
     } catch (e) { setExportErr(e) }
   }
   const findingLabel = (f: Finding) => <><SeverityBadge value={f.severity} /> {f.display_id} {f.title}</>
@@ -63,6 +63,7 @@ function Builder({ report }: { report: Report }) {
         actions={<>
           <Button onClick={() => void exportAs('markdown')} disabled={dirty}><Download size={14} /> Markdown</Button>
           <Button onClick={() => void exportAs('html')} disabled={dirty}><Download size={14} /> HTML</Button>
+          <Button onClick={() => void exportAs('pdf')} disabled={dirty}><Download size={14} /> PDF</Button>
           <Button variant="primary" loading={save.isPending} disabled={readOnly || !dirty} onClick={submit}><Save size={14} /> {dirty ? 'Save changes' : 'Saved'}</Button>
           <Button variant="danger" disabled={readOnly} onClick={() => setDeleting(true)}><Trash2 size={14} /></Button>
         </>} />

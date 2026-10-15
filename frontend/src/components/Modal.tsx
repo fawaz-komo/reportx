@@ -33,8 +33,16 @@ export function Modal({ title, eyebrow, onClose, children, footer, size = 'md', 
     }
   }, [])
 
+  // Escape is handled on the document so it still works after focus is lost (for example when the
+  // button that was clicked becomes disabled while a request runs).
+  useEffect(() => {
+    if (busy) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onCloseRef.current() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [busy])
+
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape' && !busy) { e.stopPropagation(); onCloseRef.current(); return }
     if (e.key !== 'Tab' || !ref.current) return
     const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null)
     if (!items.length) { e.preventDefault(); return }
