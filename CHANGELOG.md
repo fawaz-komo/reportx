@@ -3,6 +3,8 @@ All notable changes are recorded here. Format based on [Keep a Changelog](https:
 
 ## [Unreleased]
 ### Added
+- Optional sign-in with Google, GitHub and Apple (OAuth 2.0 + PKCE), off unless configured; email/password unchanged. See `docs/SIGN-IN.md`
+- Migration `0002`: `oauth_identities`, `oauth_login_codes`, nullable `users.password_hash`
 - PDF report export (`GET /reports/{id}/export?format=pdf`) built with ReportLab; text is escaped, links are printed not clickable, no scripts or attachments
 - Nmap XML import (`POST /imports/nmap`, dry run by default): preview then confirm, hosts added as `discovered`, existing assets keep their status, no findings created, defusedxml with size/host/port caps
 - Read-only public demo mode (`DEMO_MODE`): server refuses writes, one-click `demo-login`, public `/meta`, demo banner and "Try the demo" button
