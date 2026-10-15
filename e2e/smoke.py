@@ -71,6 +71,27 @@ with sync_playwright() as p:
         page.click("button:has-text('HTML')")
     check("HTML export downloads", d.value.suggested_filename.endswith(".html"), d.value.suggested_filename)
 
+    with page.expect_download() as d:
+        page.click("button:has-text('PDF')")
+    pdf_path = d.value.path()
+    check("PDF export downloads a real PDF", d.value.suggested_filename.endswith(".pdf") and open(pdf_path, "rb").read(5) == b"%PDF-", d.value.suggested_filename)
+
+    # Nmap import: preview saves nothing, confirm saves
+    sample = os.path.join(os.path.dirname(__file__), "..", "backend", "tests", "fixtures", "nmap_sample.xml")
+    page.goto(BASE + "/assets"); page.click("button:has-text('Import Nmap')"); page.wait_for_selector("role=dialog")
+    page.click(SUBMIT); page.wait_for_timeout(500)
+    check("import without a file shows an error", page.locator("[role=dialog] [role=alert], [role=dialog] .form-error").count() > 0)
+    page.set_input_files("[role=dialog] input[type=file]", sample); page.click(SUBMIT)
+    page.wait_for_selector("text=/new host/", timeout=8000); page.screenshot(path=f"{SHOTS}/nmap-preview.png")
+    check("import preview lists hosts", page.locator("text=web-01.example.test").count() > 0 and page.locator("text=192.0.2.11").count() > 0)
+    page.keyboard.press("Escape"); page.wait_for_timeout(300)
+    check("closing the preview saved nothing", page.locator("text=192.0.2.11").count() == 0)
+    page.click("button:has-text('Import Nmap')"); page.wait_for_selector("role=dialog")
+    page.set_input_files("[role=dialog] input[type=file]", sample); page.click(SUBMIT); page.wait_for_selector("text=/new host/", timeout=8000)
+    page.click("[role=dialog] button.primary:has-text('Import now')")
+    page.wait_for_selector("text=192.0.2.11", timeout=8000); page.screenshot(path=f"{SHOTS}/nmap-imported.png")
+    check("confirmed import creates assets", True)
+
     # responsive
     for w, h in [(390, 800), (820, 1000)]:
         page.set_viewport_size({"width": w, "height": h}); page.goto(BASE + "/findings"); page.wait_for_timeout(700)
