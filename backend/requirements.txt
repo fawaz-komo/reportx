@@ -10,5 +10,7 @@ PyJWT==2.15.1
 argon2-cffi==25.1.0
 markdown-it-py==4.2.0
 psycopg2-binary==2.9.13
+httpx==0.28.1
+cryptography==50.0.2
 reportlab==4.5.1
 defusedxml==0.7.1

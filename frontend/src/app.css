@@ -126,3 +126,7 @@ a:not(.btn):not(.link):not(.entity-link):not(.back-link){text-decoration:none}
 .chip-type{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid #2e3947;border-radius:4px;padding:1px 6px}
 .tag{display:inline-flex;border-radius:5px;padding:4px 7px;font-size:11.5px;border:1px solid #394352}.tag.blue{background:#1b2a42;border-color:#2c4670;color:#8fbcff}
 .detail-main .card-body,.detail-side .card-body{padding-top:6px}
+.oauth-buttons{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.oauth-buttons .btn{display:flex;justify-content:center;text-decoration:none}
+.oauth-divider{display:flex;align-items:center;gap:10px;margin:6px 0 14px;color:#7c8a9b;font-size:12px}
+.oauth-divider::before,.oauth-divider::after{content:"";flex:1;height:1px;background:#28313d}
