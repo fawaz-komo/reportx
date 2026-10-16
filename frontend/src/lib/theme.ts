@@ -23,8 +23,18 @@ export function applyTheme(pref: ThemePreference = readPreference()): ResolvedTh
   return theme
 }
 
+let fadeTimer: number | undefined
+/** Briefly turn on colour transitions so switching theme crossfades instead of snapping. */
+function crossfade(): void {
+  const root = document.documentElement
+  root.classList.add('theme-fade')
+  window.clearTimeout(fadeTimer)
+  fadeTimer = window.setTimeout(() => root.classList.remove('theme-fade'), 400)
+}
+
 export function setPreference(pref: ThemePreference): void {
   try { localStorage.setItem(KEY, pref) } catch { /* ignore: the choice then lasts until reload */ }
+  crossfade()
   applyTheme(pref)
   listeners.forEach(l => l())
 }

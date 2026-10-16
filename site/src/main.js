@@ -22,3 +22,13 @@ document.querySelectorAll('[data-version]').forEach(el => { el.textContent = pkg
 document.querySelectorAll('[data-license]').forEach(el => { el.textContent = 'Apache-2.0' })
 if (!app) document.getElementById('live-note').hidden = false
 if (!repo || !app) document.getElementById('links-note').hidden = false
+
+// Reveal sections as they scroll into view. Without JavaScript (or with reduced motion) everything is simply visible.
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const targets_ = document.querySelectorAll('.sec .card, .sec .feature, .sec .steps li, .sec h2, .sec .lead, .sec .ticks li')
+if (!reduce && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+  targets_.forEach((el, i) => { el.classList.add('reveal'); el.style.setProperty('--d', `${(i % 4) * 70}ms`); io.observe(el) })
+}
