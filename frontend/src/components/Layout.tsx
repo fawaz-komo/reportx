@@ -1,7 +1,8 @@
+import { Brand } from './Logo'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  BookOpen, Boxes, ChevronDown, ChevronRight, FileText, FolderOpen, GitBranch, LayoutDashboard, LogOut, Menu, Network,
+  BookOpen, Boxes, ChevronDown, ChevronRight, FileText, FolderOpen, LayoutDashboard, LogOut, Menu, Network,
   Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Sun, ShieldAlert, Target, Briefcase, Archive,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
@@ -100,8 +101,7 @@ export default function Layout() {
       <aside className="sidebar" aria-label="Primary">
         <div className="sidebar-top">
           <Link to="/" className="brand" aria-label="ReportX home">
-            <div className="brand-mark"><GitBranch size={19} /></div>
-            <div className="brand-word">Report<span>X</span><small>SECURITY WORKSPACE</small></div>
+            <Brand />
           </Link>
           <IconButton label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="collapse-btn" onClick={toggle}>
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
@@ -147,7 +147,7 @@ export default function Layout() {
         {meta.data?.demo_mode && <div className="banner-readonly" role="status"><strong>Public demo.</strong> Everything here is synthetic sample data and the server blocks all edits. Run ReportX yourself to create and change data.</div>}
         {readOnly && active && <div className="banner-readonly" role="status"><Archive size={15} aria-hidden /> <strong>{active.name}</strong> is archived and read-only. <Link to={`/assessments/${active.id}`}>Unarchive it</Link> to make changes.</div>}
         <main id="main" className="page-content" tabIndex={-1}>
-          {error && !loading ? <ErrorState error={error} onRetry={refetch} /> : loading ? <Spinner /> : <Outlet />}
+          {error && !loading ? <ErrorState error={error} onRetry={refetch} /> : loading ? <Spinner /> : <div key={pathname} className="page-enter"><Outlet /></div>}
         </main>
         <footer className="app-footer"><span>Signed in as {user?.email}</span><span>ReportX <b>·</b> v0.2.0</span></footer>
       </div>

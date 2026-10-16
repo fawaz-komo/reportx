@@ -1,0 +1,103 @@
+/* Motion layer. Loaded last so it can refine the base styles without editing them.
+   Rules of thumb: only transform and opacity animate on entry, durations stay short (120-450 ms),
+   and everything below is switched off by the prefers-reduced-motion block at the bottom. */
+
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: .16s;
+  --dur: .28s;
+}
+
+/* ---- logo ---------------------------------------------------------------------------------- */
+.brand-mark { background: none; border: 0; width: auto; height: auto; border-radius: 0; display: grid; place-items: center; }
+.logo-mark { display: block; overflow: visible; }
+.logo-tile { fill: #0b1218; }
+.logo-rim { stroke: #24524c; }
+.logo-nodes { fill: #0b1218; }
+.logo-nodes circle, .logo-stroke { transition: transform var(--dur) var(--ease-spring); transform-box: fill-box; transform-origin: center; }
+.logo-animate .logo-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: logo-draw .6s var(--ease-out) forwards; }
+.logo-animate .s1 { animation-delay: .12s; }
+.logo-animate .s2 { animation-delay: .42s; animation-duration: .5s; }
+.logo-animate .logo-nodes circle { opacity: 0; animation: logo-pop .45s var(--ease-spring) forwards; }
+.logo-animate .n1 { animation-delay: .05s; } .logo-animate .n4 { animation-delay: .55s; }
+.logo-animate .n2 { animation-delay: .35s; } .logo-animate .n3 { animation-delay: .75s; }
+.brand:hover .logo-nodes circle { transform: scale(1.22); }
+.brand:hover .logo-nodes .n2, .brand:hover .logo-nodes .n3 { transition-delay: .05s; }
+@keyframes logo-draw { to { stroke-dashoffset: 0; } }
+@keyframes logo-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+
+/* ---- page and list entrance ----------------------------------------------------------------- */
+/* fill-mode "backwards" (not "both") so no transform is left behind once an animation ends;
+   a lingering transform would trap position:fixed children such as dialogs. */
+.page-enter { animation: fade-in .25s ease-out backwards; }
+.page-enter > *, .overview-grid > *, .collection-grid > *, .detail-grid > *, .metric-row > * {
+  animation: rise .5s var(--ease-out) backwards;
+}
+.page-enter > :nth-child(2), .overview-grid > :nth-child(2), .collection-grid > :nth-child(2), .detail-grid > :nth-child(2), .metric-row > :nth-child(2) { animation-delay: .05s; }
+.page-enter > :nth-child(3), .overview-grid > :nth-child(3), .collection-grid > :nth-child(3), .detail-grid > :nth-child(3), .metric-row > :nth-child(3) { animation-delay: .1s; }
+.page-enter > :nth-child(4), .overview-grid > :nth-child(4), .collection-grid > :nth-child(4), .detail-grid > :nth-child(4), .metric-row > :nth-child(4) { animation-delay: .15s; }
+.page-enter > :nth-child(5), .overview-grid > :nth-child(5), .collection-grid > :nth-child(5), .detail-grid > :nth-child(5), .metric-row > :nth-child(5) { animation-delay: .2s; }
+.page-enter > :nth-child(n+6), .overview-grid > :nth-child(n+6), .collection-grid > :nth-child(n+6), .detail-grid > :nth-child(n+6), .metric-row > :nth-child(n+6) { animation-delay: .25s; }
+.data-table tbody tr { animation: fade-in .35s ease-out backwards; }
+.data-table tbody tr:nth-child(2) { animation-delay: .03s; } .data-table tbody tr:nth-child(3) { animation-delay: .06s; }
+.data-table tbody tr:nth-child(4) { animation-delay: .09s; } .data-table tbody tr:nth-child(5) { animation-delay: .12s; }
+.data-table tbody tr:nth-child(n+6) { animation-delay: .15s; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---- interaction feedback -------------------------------------------------------------------- */
+.btn, .icon-btn, .nav-item, .search-trigger, .collection-card, .metric-card, .data-table tbody tr, .text-link {
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease,
+    box-shadow var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled), .icon-btn:active { transform: scale(.96); transition-duration: .06s; }
+.btn.primary:hover:not(:disabled), .btn-primary:hover:not(:disabled) { box-shadow: 0 6px 20px -6px var(--c-42d9c0); }
+.collection-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px #000a; }
+.collection-card:active { transform: translateY(-1px) scale(.995); }
+.metric-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -16px #000a; }
+.nav-item { position: relative; }
+.nav-item:hover:not(.active) { transform: translateX(2px); }
+.nav-item::before { content: ''; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c-42d9c0); transform: scaleY(0); transition: transform var(--dur) var(--ease-spring); }
+.nav-item.active::before { transform: scaleY(1); }
+.sidebar-collapsed .nav-item::before { left: -12px; }
+.theme-toggle svg { animation: icon-spin .5s var(--ease-spring); }
+@keyframes icon-spin { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+
+/* ---- shell: sidebar, dialogs, toasts, auth --------------------------------------------------- */
+.sidebar { transition: width .32s var(--ease-out); }
+.sidebar .brand-word, .sidebar .nav-item span, .sidebar .nav-heading, .sidebar .profile-copy { transition: opacity .2s ease; }
+.nav-scrim { animation: fade-in .2s ease-out; }
+.modal-backdrop { animation: fade-in .18s ease-out; }
+.modal-backdrop > * { animation: pop-in .3s var(--ease-out); }
+.toast, .toast-region > * { animation: toast-in .4s var(--ease-spring); }
+.auth-card { animation: rise .6s var(--ease-out) backwards; }
+.auth-card > * { animation: rise .55s var(--ease-out) backwards; }
+.auth-card > :nth-child(2) { animation-delay: .06s; } .auth-card > :nth-child(3) { animation-delay: .1s; }
+.auth-card > :nth-child(4) { animation-delay: .14s; } .auth-card > :nth-child(n+5) { animation-delay: .18s; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+/* Switching theme: briefly transition colours everywhere so it crossfades instead of snapping. */
+.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
+  transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease, stroke .35s ease, box-shadow .35s ease !important;
+}
+
+/* Smooth anchor and scroll behaviour inside long pages. */
+html { scroll-behavior: smooth; }
+
+/* ---- reduced motion ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  .spin { animation-duration: 1.4s !important; animation-iteration-count: infinite !important; } /* a spinner is feedback, not decoration */
+  .logo-animate .logo-stroke { stroke-dashoffset: 0; }
+  .logo-animate .logo-nodes circle { opacity: 1; }
+}
+
+/* The sign-in / create-account switch used the generic ".center" class, which carries min-height:50vh
+   and stretched the whole card. It now has its own small rule. */
+.auth-switch { justify-self: center; padding: 4px 6px; }
+.auth-card h1 { margin: 0; }
+.auth-card .auth-tagline { margin: -8px 0 0; }
+.auth-card form { display: grid; gap: 14px; }

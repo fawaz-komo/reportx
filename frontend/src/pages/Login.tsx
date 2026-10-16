@@ -1,6 +1,6 @@
+import { Brand } from '../components/Logo'
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
-import { GitBranch } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../api/client'
 import { fieldErrorLookup } from '../lib/forms'
@@ -48,7 +48,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <main className="auth-card">
-        <div className="brand"><div className="brand-mark"><GitBranch size={19} /></div><div className="brand-word">Report<span>X</span><small>SECURITY WORKSPACE</small></div></div>
+        <div className="brand"><Brand /></div>
         <h1>{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
         <p className="auth-tagline">From raw evidence to actionable intelligence.</p>
         {sessionExpired && mode === 'login' && <div className="form-error" role="alert"><strong>Your session expired. Please sign in again.</strong></div>}
@@ -78,7 +78,7 @@ export default function Login() {
           <FormError error={error} />
           <Button type="submit" variant="primary" block loading={pending}>{mode === 'login' ? 'Sign in' : 'Create account'}</Button>
         </form>
-        {registrationOpen && <button className="text-link center" onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError(null) }}>
+        {registrationOpen && <button className="text-link auth-switch" onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError(null) }}>
           {mode === 'login' ? 'New to ReportX? Create an account' : 'Already have an account? Sign in'}
         </button>}
       </main>

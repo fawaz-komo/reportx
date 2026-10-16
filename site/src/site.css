@@ -51,3 +51,36 @@ pre{background:#0a0d12;border:1px solid #27303c;border-radius:10px;padding:16px;
 .nav-in>*{min-width:0}pre{max-width:100%}.cta .btn,.nav-cta .btn{white-space:nowrap}
 @media (max-width:600px){.nav-cta .ghost{display:none}.hero-in{gap:28px}.foot-in{flex-direction:column}}
 .two>*,.grid3>*,.feature>*,.hero-in>*,.steps>*{min-width:0}
+
+/* ---- motion ---------------------------------------------------------------------------------- */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+.mark{background:none;border:0;width:auto;height:auto;border-radius:0}
+.logo-tile{fill:#0b1218}.logo-rim{stroke:#24524c}.logo-nodes{fill:#0b1218}
+.logo-nodes circle{transform-box:fill-box;transform-origin:center;transition:transform .28s var(--ease-spring)}
+.brand:hover .logo-nodes circle{transform:scale(1.22)}
+.logo-stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:logo-draw .6s var(--ease-out) forwards}
+.logo-stroke.s1{animation-delay:.12s}.logo-stroke.s2{animation-delay:.42s;animation-duration:.5s}
+.logo-nodes circle{opacity:0;animation:logo-pop .45s var(--ease-spring) forwards}
+.n1{animation-delay:.05s!important}.n2{animation-delay:.35s!important}.n4{animation-delay:.55s!important}.n3{animation-delay:.75s!important}
+@keyframes logo-draw{to{stroke-dashoffset:0}}@keyframes logo-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.nav{animation:nav-in .6s var(--ease-out) backwards}@keyframes nav-in{from{opacity:0;transform:translateY(-100%)}}
+.hero-copy>*{animation:rise .7s var(--ease-out) backwards}
+.hero-copy>:nth-child(2){animation-delay:.08s}.hero-copy>:nth-child(3){animation-delay:.16s}.hero-copy>:nth-child(4){animation-delay:.24s}.hero-copy>:nth-child(n+5){animation-delay:.32s}
+.hero-shot{animation:rise .9s var(--ease-out) .25s backwards}
+.hero-shot img{transition:transform .6s var(--ease-out),box-shadow .6s var(--ease-out)}
+.hero-shot:hover img{transform:translateY(-4px) scale(1.01)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.btn{transition:background-color .16s,border-color .16s,color .16s,transform .16s var(--ease-out),box-shadow .25s var(--ease-out)}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.primary:hover{box-shadow:0 8px 24px -8px var(--teal)}
+.nav-links a{transition:color .15s}
+.card{transition:transform .3s var(--ease-out),border-color .2s,box-shadow .3s var(--ease-out)}
+.card:hover{transform:translateY(-4px);border-color:#2f6d63;box-shadow:0 18px 36px -20px #000}
+/* Scroll reveal: only hidden when JavaScript has opted in, so the page is complete without it. */
+.js .reveal{opacity:0}
+.js .reveal.in{opacity:1;animation:rise .8s var(--ease-out) var(--d,0ms) backwards}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1}
+  .logo-stroke{stroke-dashoffset:0}.logo-nodes circle{opacity:1}
+}
