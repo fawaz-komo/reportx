@@ -6,6 +6,7 @@ from app.models.evidence import Evidence
 from app.models.finding import Finding, Remediation
 from app.models.graph import GraphEdge
 from app.models.note import Note, NoteRevision
+from app.models.oauth import OAuthIdentity, OAuthLoginCode
 from app.models.report import Report, report_assets, report_evidence, report_findings, report_remediations
 from app.models.user import User
 
@@ -21,6 +22,8 @@ __all__ = [
     "Note",
     "NoteRevision",
     "GraphEdge",
+    "OAuthIdentity",
+    "OAuthLoginCode",
     "Report",
     "report_assets",
     "report_evidence",
