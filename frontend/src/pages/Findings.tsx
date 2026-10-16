@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Boxes, Bug, Plus } from 'lucide-react'
+import { Boxes, Bug, Plus, Upload } from 'lucide-react'
 import { useGet } from '../api/hooks'
 import type { Finding, Page } from '../api/types'
 import { FindingFormModal } from '../components/forms'
+import { ScannerImportModal } from '../components/ScannerImport'
 import { NeedsAssessment } from '../components/scope'
 import { Button, EmptyState, ErrorState, FilterSelect, PageHeading, Pagination, SearchInput, SeverityBadge, Spinner, StatusBadge, useDebounced } from '../components/ui'
 import { FINDING_STATUSES, formatDate, humanize, SEVERITIES } from '../lib/format'
@@ -17,7 +18,7 @@ function FindingsList({ assessmentId, readOnly }: { assessmentId: string; readOn
   const { user } = useAuth()
   const size = user?.preferences.page_size ?? 25
   const [q, setQ] = useState(''), [severity, setSeverity] = useState(''), [status, setStatus] = useState(''), [sort, setSort] = useState('updated_at'), [page, setPage] = useState(1)
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState(false), [importing, setImporting] = useState(false)
   const dq = useDebounced(q)
   const navigate = useNavigate()
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1) }
@@ -32,7 +33,7 @@ function FindingsList({ assessmentId, readOnly }: { assessmentId: string; readOn
   const filtered = !!(dq || severity || status)
   return (
     <section className="page-section">
-      <PageHeading eyebrow="ASSESSMENT RESULTS" title="Findings" description="Track validated vulnerabilities from discovery to remediation." actions={<Button variant="primary" disabled={readOnly} onClick={() => setCreating(true)}><Plus size={16} /> New finding</Button>} />
+      <PageHeading eyebrow="ASSESSMENT RESULTS" title="Findings" description="Track validated vulnerabilities from discovery to remediation." actions={<><Button disabled={readOnly} onClick={() => setImporting(true)}><Upload size={16} /> Import scan</Button><Button variant="primary" disabled={readOnly} onClick={() => setCreating(true)}><Plus size={16} /> New finding</Button></>} />
       <div className="metric-row compact">
         {[['Total findings', all.data?.total], ['Critical', crit.data?.total], ['High', high.data?.total], ['Needs review', review.data?.total]].map(([l, n], i) => (
           <div className="metric-card" key={l as string}><span>{l}</span><strong className={i === 1 ? 'critical-number' : i === 2 ? 'high-number' : ''}>{n ?? '–'}</strong></div>
@@ -62,6 +63,7 @@ function FindingsList({ assessmentId, readOnly }: { assessmentId: string; readOn
         </table></div>
       )}
       <Pagination page={list.data} onPage={setPage} shown="findings" />
+      {importing && <ScannerImportModal assessmentId={assessmentId} onClose={() => setImporting(false)} />}
       {creating && <FindingFormModal assessmentId={assessmentId} onClose={() => setCreating(false)} onSaved={f => navigate(`/findings/${f.id}`)} />}
     </section>
   )
