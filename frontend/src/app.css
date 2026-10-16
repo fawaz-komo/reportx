@@ -134,3 +134,7 @@ a:not(.btn):not(.link):not(.entity-link):not(.back-link){text-decoration:none}
 .theme-options{display:flex;gap:8px;flex-wrap:wrap}
 .theme-options label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
 .theme-options input:checked+span{font-weight:600}
+.oauth-buttons{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.oauth-buttons .btn{display:flex;justify-content:center;text-decoration:none}
+.oauth-divider{display:flex;align-items:center;gap:10px;margin:6px 0 14px;color:var(--c-7c8a9b);font-size:12px}
+.oauth-divider::before,.oauth-divider::after{content:"";flex:1;height:1px;background:var(--c-28313d)}
