@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!DOCTYPE issues [
+<!ELEMENT issues (issue*)>
+<!ATTLIST issues burpVersion CDATA "">
+<!ATTLIST issues exportTime CDATA "">
+<!ELEMENT issue (serialNumber, type, name, host, path, location, severity, confidence, issueBackground?, remediationBackground?, references?, vulnerabilityClassifications?, issueDetail?, remediationDetail?, requestresponse*)>
+<!ELEMENT serialNumber (#PCDATA)>
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+<!ELEMENT path (#PCDATA)>
+<!ELEMENT location (#PCDATA)>
+<!ELEMENT severity (#PCDATA)>
+<!ELEMENT confidence (#PCDATA)>
+<!ELEMENT issueBackground (#PCDATA)>
+<!ELEMENT remediationBackground (#PCDATA)>
+<!ELEMENT references (#PCDATA)>
+<!ELEMENT vulnerabilityClassifications (#PCDATA)>
+<!ELEMENT issueDetail (#PCDATA)>
+<!ELEMENT remediationDetail (#PCDATA)>
+<!ELEMENT requestresponse (#PCDATA)>
+]>
+<issues burpVersion="2024.1" exportTime="Thu Oct 15 10:00:00 UTC 2026">
+<issue>
+<serialNumber>1001</serialNumber>
+<type>1049088</type>
+<name>SQL injection</name>
+<host ip="192.0.2.10">https://shop.example.test</host>
+<path><![CDATA[/search]]></path>
+<location><![CDATA[/search [q parameter]]]></location>
+<severity>High</severity>
+<confidence>Certain</confidence>
+<issueBackground><![CDATA[<p>SQL injection vulnerabilities arise when user-controllable data is incorporated into database SQL queries in an unsafe manner.</p><script>alert(1)</script>]]></issueBackground>
+<remediationBackground><![CDATA[<p>Use parameterized queries.</p>]]></remediationBackground>
+<references><![CDATA[<ul><li><a href="https://portswigger.net/web-security/sql-injection">SQL injection</a></li><li><a href="javascript:alert(1)">bad</a></li></ul>]]></references>
+<vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/89.html">CWE-89: Improper Neutralization</a></li></ul>]]></vulnerabilityClassifications>
+<issueDetail><![CDATA[The <b>q</b> parameter appears to be vulnerable.]]></issueDetail>
+<requestresponse><request base64="false"><![CDATA[GET /search?q=x HTTP/1.1
+Authorization: Bearer FAKE-SECRET-TOKEN-do-not-import-12345]]></request></requestresponse>
+</issue>
+<issue>
+<serialNumber>1002</serialNumber>
+<type>1049088</type>
+<name>SQL injection</name>
+<host ip="192.0.2.10">https://shop.example.test</host>
+<path><![CDATA[/products]]></path>
+<location><![CDATA[/products [id parameter]]]></location>
+<severity>High</severity>
+<confidence>Firm</confidence>
+</issue>
+<issue>
+<serialNumber>1003</serialNumber>
+<type>5244416</type>
+<name>Cookie without HttpOnly flag set</name>
+<host ip="192.0.2.12">http://api.example.test:8080</host>
+<path><![CDATA[/session]]></path>
+<location><![CDATA[/session]]></location>
+<severity>Low</severity>
+<confidence>Firm</confidence>
+<remediationBackground><![CDATA[<p>Set the HttpOnly flag.</p>]]></remediationBackground>
+</issue>
+<issue>
+<serialNumber>1004</serialNumber>
+<type>16777472</type>
+<name>Robots.txt file</name>
+<host ip="192.0.2.10">https://shop.example.test</host>
+<path><![CDATA[/robots.txt]]></path>
+<location><![CDATA[/robots.txt]]></location>
+<severity>Information</severity>
+<confidence>Certain</confidence>
+</issue>
+</issues>

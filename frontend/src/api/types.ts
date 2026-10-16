@@ -150,3 +150,10 @@ export interface NmapImportResult {
   counts: { hosts_new: number; hosts_existing: number; services_new: number; services_updated: number; services_unchanged: number; skipped_hosts: number; skipped_ports: number }
   hosts: NmapImportHost[]; hosts_listed: number; hosts_truncated: boolean
 }
+
+export interface ScannerImportIssue { title: string; severity: string; rule_id: string; action: 'new' | 'existing'; targets_total: number; links_new: number; sample_targets: string[] }
+export interface ScannerImportResult {
+  committed: boolean; tool: string; tool_label: string
+  counts: { findings_new: number; findings_existing: number; assets_new: number; services_new: number; links_new: number; remediations_new: number; skipped_informational: number; skipped_targets: number }
+  issues: ScannerImportIssue[]; issues_listed: number; issues_truncated: boolean
+}

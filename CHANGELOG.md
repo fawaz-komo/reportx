@@ -3,6 +3,8 @@ All notable changes are recorded here. Format based on [Keep a Changelog](https:
 
 ## [Unreleased]
 ### Added
+- Scanner import: findings from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML/JSON) and Nuclei (JSON/JSONL) via `POST /imports/scanner` and an Import scan button on Findings. One finding per scanner rule, status `needs_review`, linked to every host or site where it was seen, suggested fixes kept as remediations, unknown hosts added as `discovered`, raw requests/responses/plugin output not imported, re-imports add links without duplicating or overwriting edits. Preview first, defusedxml, 25 MB / 5000 rule / 50000 location caps
+- Migration `0003`: `findings.import_key`
 - New logo: an X drawn as a small graph (crossing strokes with a node at each end), used in the app, sign-in page, favicon and landing page; it draws itself in on load
 - Motion pass: page and list entrance, hover/press feedback, sliding nav indicator, dialog and toast animation, sidebar easing, theme crossfade, and scroll reveal on the landing page. All of it is switched off by `prefers-reduced-motion`
 - Light and dark theme: toggle in the top bar, "Match my device" / Light / Dark in Settings, saved per browser, no flash on load, graph colours follow the theme

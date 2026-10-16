@@ -22,9 +22,9 @@ Implemented:
 
 - **Sign-in:** email and password always; optional Google, GitHub and Apple sign-in when you configure them ([docs/SIGN-IN.md](docs/SIGN-IN.md)). Provider sign-in has been tested with mocked and fake providers only, not against the real ones.
 
-Reports export as Markdown, HTML and PDF (standard PDF fonts only, so characters outside Windows-1252 print as `?`). Nmap XML (`nmap -oX`) can be imported into assets and services with a preview step; other scanner formats are not supported.
+Reports export as Markdown, HTML and PDF (standard PDF fonts only, so characters outside Windows-1252 print as `?`). Nmap XML (`nmap -oX`) can be imported into assets and services with a preview step; Findings can be imported from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML or JSON) and Nuclei (JSON/JSONL) exports, also with a preview step: one finding per scanner rule, marked *Needs review*, linked to the hosts or sites where it appeared. Raw requests, responses and plugin output are not imported. See [docs/IMPORTS.md](docs/IMPORTS.md). These importers were tested with synthetic files written to match each tool's documented format, not with exports from every tool version, so try them on a small real export first.
 
-Planned, **not** implemented: AI-assisted analysis, multi-factor auth and refresh tokens, team sharing, other scanner imports, malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
+Planned, **not** implemented: AI-assisted analysis, multi-factor auth and refresh tokens, team sharing, more scanner formats (Qualys, OpenVAS and others), malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
 
 ## Architecture
 ```

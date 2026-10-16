@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<NessusClientData_v2>
+<Policy><policyName>Synthetic sample</policyName></Policy>
+<Report name="Synthetic sample">
+<ReportHost name="web-01.example.test">
+<HostProperties>
+<tag name="host-ip">192.0.2.10</tag>
+<tag name="host-fqdn">web-01.example.test</tag>
+</HostProperties>
+<ReportItem port="443" svc_name="www" protocol="tcp" severity="3" pluginID="51192" pluginName="SSL Certificate Cannot Be Trusted" pluginFamily="General">
+<description>The server's X.509 certificate cannot be trusted.</description>
+<solution>Purchase or generate a proper SSL certificate for this service.</solution>
+<synopsis>The SSL certificate for this service cannot be trusted.</synopsis>
+<see_also>https://www.itu.int/rec/T-REC-X.509/en
+file:///etc/passwd</see_also>
+<cvss3_base_score>6.5</cvss3_base_score>
+<cvss3_vector>CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</cvss3_vector>
+<cwe>295</cwe>
+<plugin_output>FAKE-SECRET-TOKEN-do-not-import-12345</plugin_output>
+</ReportItem>
+<ReportItem port="22" svc_name="ssh" protocol="tcp" severity="2" pluginID="71049" pluginName="SSH Weak MAC Algorithms Enabled" pluginFamily="Misc.">
+<description>The remote SSH server is configured to allow weak MD5 and 96-bit MAC algorithms.</description>
+<solution>Contact the vendor or consult the product documentation to disable the weak algorithms.</solution>
+<cvss3_base_score>3.7</cvss3_base_score>
+</ReportItem>
+<ReportItem port="0" svc_name="general" protocol="tcp" severity="0" pluginID="19506" pluginName="Nessus Scan Information" pluginFamily="Settings">
+<description>Information about this scan.</description>
+<solution>n/a</solution>
+</ReportItem>
+</ReportHost>
+<ReportHost name="192.0.2.11">
+<HostProperties>
+<tag name="host-ip">192.0.2.11</tag>
+</HostProperties>
+<ReportItem port="22" svc_name="ssh" protocol="tcp" severity="2" pluginID="71049" pluginName="SSH Weak MAC Algorithms Enabled" pluginFamily="Misc.">
+<description>The remote SSH server is configured to allow weak MD5 and 96-bit MAC algorithms.</description>
+<solution>Contact the vendor or consult the product documentation to disable the weak algorithms.</solution>
+<cvss3_base_score>3.7</cvss3_base_score>
+</ReportItem>
+<ReportItem port="3306" svc_name="mysql" protocol="tcp" severity="4" pluginID="999001" pluginName="Synthetic Critical Database Exposure" pluginFamily="Databases">
+<description>Synthetic critical issue used only by the test suite.</description>
+<solution>n/a</solution>
+<cve>CVE-2099-0001</cve>
+<cvss3_base_score>9.8</cvss3_base_score>
+</ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

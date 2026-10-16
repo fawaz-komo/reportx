@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<OWASPZAPReport version="2.15.0" generated="Thu, 15 Oct 2026 10:00:00">
+<site name="https://shop.example.test" host="shop.example.test" port="443" ssl="true">
+<alerts>
+<alertitem><pluginid>40012</pluginid><alert>Cross Site Scripting (Reflected)</alert><riskcode>3</riskcode><desc>&lt;p&gt;XSS attack.&lt;/p&gt;</desc>
+<instances><instance><uri>https://shop.example.test/search?q=zap</uri><method>GET</method><param>q</param></instance></instances>
+<solution>&lt;p&gt;Encode output.&lt;/p&gt;</solution><reference>&lt;p&gt;https://owasp.org/www-community/attacks/xss/&lt;/p&gt;</reference><cweid>79</cweid></alertitem>
+</alerts></site></OWASPZAPReport>

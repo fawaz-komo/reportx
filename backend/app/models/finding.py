@@ -14,6 +14,7 @@ class Finding(IdMixin, TimestampMixin, Base):
     __tablename__ = "findings"
     __table_args__ = (
         UniqueConstraint("assessment_id", "number", name="uq_findings_assessment_number"),
+        UniqueConstraint("assessment_id", "import_key", name="uq_findings_assessment_import_key"),
         CheckConstraint("cvss_score IS NULL OR (cvss_score >= 0 AND cvss_score <= 10)", name="cvss_range"),
     )
 
@@ -30,6 +31,8 @@ class Finding(IdMixin, TimestampMixin, Base):
     cwe: Mapped[str | None] = mapped_column(String(20), nullable=True)
     cvss_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     cvss_vector: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # "<tool>:<rule id>" for findings created by a scanner import; lets a re-import add links without duplicating.
+    import_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
     assessment = relationship("Assessment", back_populates="findings")
     # ORM-level cascade so deleting a finding also cleans up graph edges that point at its remediations.
