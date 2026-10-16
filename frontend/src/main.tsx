@@ -7,6 +7,7 @@ import { initTheme } from './lib/theme'
 import './theme.css'
 import './styles.css'
 import './app.css'
+import './motion.css'
 
 initTheme()
 
