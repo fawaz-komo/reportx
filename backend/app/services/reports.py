@@ -115,7 +115,6 @@ def build_report_data(db: Session, report: Report) -> ReportData:
     finding_ids = {f.id for f in findings}
     asset_ids = {a.id for a in assets}
     evidence_ids = {e.id for e in evidence}
-    remediation_ids = {r.id for r in remediations}
 
     services_by_asset: dict[str, list[Service]] = {a.id: [] for a in assets}
     if asset_ids:

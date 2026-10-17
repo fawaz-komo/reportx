@@ -6,6 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -24,7 +25,8 @@ logger = logging.getLogger("reportx")
 DESCRIPTION = """
 REST API for **ReportX**, a knowledge and evidence platform for penetration testers.
 
-* All endpoints except `/auth/register`, `/auth/login` and `/health` require a bearer token.
+* Every endpoint requires a bearer token except `/health`, `/meta`, `/auth/register`, `/auth/login`,
+  `/auth/demo-login` (demo instances only) and the `/auth/oauth/*` sign-in flow.
 * Every record is scoped to an assessment owned by the caller; foreign ids return `404`.
 * Errors share one shape: `{"error": {"code", "message", "details", "request_id"}}`.
 * Lists are paginated (`page`, `page_size`) and support filtering/sorting where documented.
@@ -82,7 +84,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 conn.execute(text("SELECT 1"))
         except Exception:
             logger.exception("Health check failed")
-            from fastapi.responses import JSONResponse
 
             return JSONResponse({"status": "unavailable"}, status_code=503)
         return {"status": "ok", "version": app.version, "ai_enabled": False}

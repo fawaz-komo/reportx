@@ -14,7 +14,6 @@ from app.models.enums import (
     EdgeNodeType,
     FindingStatus,
     RelationType,
-    RemediationStatus,
 )
 from app.schemas.dashboard import AssessmentProgress, DashboardStats, OutstandingTask, RecentItem, Totals
 from app.services.access import get_assessment
@@ -106,7 +105,6 @@ def dashboard(db: DbSession, user: CurrentUser, assessment_id: Annotated[str | N
                 add("missing_remediation", f"{f.display_id} has no remediation recommendation", f.assessment_id, "finding", f.id, f.severity.value)
         for a in db.scalars(select(Asset).where(Asset.assessment_id.in_(ids), Asset.status == AssetStatus.needs_review)):
             add("review_asset", f"Asset {a.name} needs review", a.assessment_id, "asset", a.id)
-        reported = set()
         for aid in ids:
             has_report = db.scalar(select(func.count()).select_from(Report).where(Report.assessment_id == aid))
             n_conf = sum(1 for f in findings if f.assessment_id == aid and f.status == FindingStatus.confirmed)

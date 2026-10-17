@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.api.deps import CurrentUser, DbSession, Pagination, SortOrder
 from app.core.errors import ConflictError, ValidationFailed
 from app.core.logging import audit
-from app.models import Asset, Finding, GraphEdge, Remediation, Service
+from app.models import Finding, GraphEdge, Remediation, Service
 from app.models.enums import (
     SEVERITY_RANK,
     EdgeNodeType,

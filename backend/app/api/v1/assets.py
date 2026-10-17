@@ -22,7 +22,6 @@ from app.schemas.asset import (
 )
 from app.schemas.common import LinkedNode, Page
 from app.services.access import apply_sort, get_assessment, get_record, ilike_any, owned_select, page_response, paginate
-from app.services.nodes import fetch_nodes, node_label, node_subtitle
 from app.services.relationships import linked_nodes
 
 router = APIRouter(tags=["Assets & services"])

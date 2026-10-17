@@ -12,13 +12,13 @@ The graph is always scoped to explicit assessment ids, so it never loads unrelat
 from __future__ import annotations
 
 from collections import Counter
-from typing import Any, Iterable
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Assessment, Asset, Evidence, Finding, GraphEdge, Note, Remediation, Service
-from app.models.enums import Confidence, NodeType, RelationType
+from app.models.enums import Confidence, RelationType
 from app.schemas.graph import GraphEdgeOut, GraphNode, GraphResponse, GraphStats
 from app.services.nodes import humanize, node_label, node_subtitle
 

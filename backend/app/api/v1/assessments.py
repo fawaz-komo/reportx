@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession, Pagination, SortOrder
 from app.core.errors import ValidationFailed

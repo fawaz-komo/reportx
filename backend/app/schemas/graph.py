@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from app.models.enums import Confidence, EdgeNodeType, RelationType
-from app.schemas.common import ORMModel, ShortId, StrictModel
+from app.schemas.common import ShortId, StrictModel
 
 
 class GraphNode(BaseModel):

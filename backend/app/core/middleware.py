@@ -12,7 +12,9 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 logger = logging.getLogger("reportx.access")
 
 DOC_PATHS = ("/docs", "/redoc", "/openapi.json")
-DEFAULT_BODY_LIMIT = 5 * 1024 * 1024  # JSON / form bodies other than evidence uploads
+DEFAULT_BODY_LIMIT = 5 * 1024 * 1024  # JSON / form bodies other than file uploads
+# Largest scanner export accepted by /imports (see services/scanner_import.MAX_BYTES), plus multipart overhead.
+IMPORT_BODY_LIMIT = 26 * 1024 * 1024
 
 
 class BodyTooLarge(Exception):
@@ -35,7 +37,8 @@ class RequestContextMiddleware:
         method = scope["method"]
         path = scope["path"]
         is_upload = method == "POST" and path.rstrip("/").endswith(self.upload_suffix)
-        limit = self.upload_limit if is_upload else DEFAULT_BODY_LIMIT
+        is_import = method == "POST" and "/imports/" in path
+        limit = self.upload_limit if is_upload else IMPORT_BODY_LIMIT if is_import else DEFAULT_BODY_LIMIT
         started = time.perf_counter()
         status_code = 500
         response_started = False
