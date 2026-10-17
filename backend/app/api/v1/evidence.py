@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession, Pagination, SettingsDep, SortOrder
 from app.core.errors import NotFoundError, ValidationFailed

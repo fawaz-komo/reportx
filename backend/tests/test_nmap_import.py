@@ -103,9 +103,24 @@ def test_oversized_file_rejected(api, assessment):
     big = b"<nmaprun>" + b" " * (nmap_import.MAX_BYTES + 10) + b"</nmaprun>"
     with pytest.raises(nmap_import.NmapImportError):  # the parser's own cap
         nmap_import.parse_nmap_xml(big)
-    # Through the API the request is refused too (by the global body limit or by the parser).
+    # Through the API the parser's cap answers (422); the request body limit sits above it.
     r = api.post("/imports/nmap", data={"assessment_id": assessment["id"]}, files={"file": ("s.xml", io.BytesIO(big), "text/xml")})
-    assert r.status_code in (413, 422)
+    assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_nmap_xml"
+
+
+def test_import_accepts_files_above_the_default_body_limit(api, assessment):
+    """Imports are uploads: a 6 MB export must get past the 5 MB limit that applies to JSON bodies."""
+    padded = b"<nmaprun>" + b" " * (6 * 1024 * 1024) + b"</nmaprun>"
+    r = api.post("/imports/nmap", data={"assessment_id": assessment["id"]}, files={"file": ("s.xml", io.BytesIO(padded), "text/xml")})
+    assert r.status_code == 200, r.text
+    r = api.post("/imports/scanner", data={"assessment_id": assessment["id"]}, files={"file": ("s.json", io.BytesIO(b" " * (6 * 1024 * 1024)), "application/json")})
+    assert r.status_code == 422  # reaches the parser (empty file), not rejected as too large
+
+
+def test_import_body_has_an_upper_bound(api, assessment):
+    huge = b" " * (27 * 1024 * 1024)
+    r = api.post("/imports/scanner", data={"assessment_id": assessment["id"]}, files={"file": ("s.json", io.BytesIO(huge), "application/json")})
+    assert r.status_code == 413
 
 
 def test_host_and_port_caps(monkeypatch):

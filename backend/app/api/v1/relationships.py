@@ -10,6 +10,7 @@ from app.core.errors import ConflictError, ValidationFailed
 from app.core.logging import audit
 from app.models import GraphEdge
 from app.models.enums import (
+    ALLOWED_EDGES,
     STORED_RELATION_TYPES,
     Confidence,
     EdgeNodeType,
@@ -79,8 +80,6 @@ def list_relationships(
 
 @router.get("/types", summary="Allowed relationship types and endpoint pairs")
 def relationship_types(user: CurrentUser):
-    from app.models.enums import ALLOWED_EDGES
-
     return [
         {
             "relation_type": r.value,

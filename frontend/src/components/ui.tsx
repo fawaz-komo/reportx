@@ -1,6 +1,5 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { forwardRef, useEffect, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import type { Confidence, Page } from '../api/types'
 import { humanize } from '../lib/format'
@@ -239,18 +238,12 @@ export function ConfirmDialog({ title, children, confirmLabel = 'Delete', onConf
   )
 }
 
-import { useState } from 'react'
 function useTypedConfirm(required?: string) {
   const [text, setText] = useState('')
   return {
     ok: !required || text.trim() === required,
     field: required ? <TextField label={`Type "${required}" to confirm`} value={text} onChange={e => setText(e.target.value)} autoComplete="off" data-autofocus /> : null,
   }
-}
-
-export function EntityLink({ type, id, children, assetId, findingId }: { type: string; id: string; children: ReactNode; assetId?: string; findingId?: string }) {
-  const to = entityPath(type, id, { assetId, findingId })
-  return to ? <Link className="entity-link" to={to}>{children}</Link> : <>{children}</>
 }
 
 export function entityPath(type: string, id: string, extra: { assetId?: string; findingId?: string } = {}): string | null {
@@ -269,10 +262,9 @@ export function entityPath(type: string, id: string, extra: { assetId?: string; 
 
 export function useDebounced<T>(value: T, ms = 300): T {
   const [v, setV] = useState(value)
-  useEffectDebounce(value, ms, setV)
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms)
+    return () => clearTimeout(t)
+  }, [value, ms])
   return v
-}
-import { useEffect } from 'react'
-function useEffectDebounce<T>(value: T, ms: number, set: (v: T) => void) {
-  useEffect(() => { const t = setTimeout(() => set(value), ms); return () => clearTimeout(t) }, [value, ms, set])
 }

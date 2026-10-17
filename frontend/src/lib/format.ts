@@ -19,7 +19,6 @@ export const TEMPLATES: { value: ReportTemplate; label: string; description: str
 export const REPORT_STATUSES: ReportStatus[] = ['draft', 'final']
 export const NODE_TYPES: NodeType[] = ['assessment', 'asset', 'service', 'finding', 'evidence', 'note', 'remediation']
 export const CONFIDENCES: Confidence[] = ['confirmed', 'inferred', 'unverified']
-export const RELATIONS: RelationType[] = ['affects', 'supports', 'references', 'captured_from', 'related_to', 'leads_to', 'contains', 'exposes', 'has_remediation']
 
 export const CONFIDENCE_HELP: Record<Confidence, string> = {
   confirmed: 'Verified by the tester (for example reproduced or directly observed).',

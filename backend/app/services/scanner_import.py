@@ -202,7 +202,7 @@ def _host_target(name: str, address: str | None = None, port: int | None = None,
     )
 
 
-def _web_target(url: str, detail: str = "", fallback_ip: str | None = None) -> Target | None:
+def _web_target(url: str, detail: str = "") -> Target | None:
     url = _clean(url, 2000)
     try:
         parts = urlsplit(url if "://" in url else f"http://{url}")
@@ -374,7 +374,7 @@ def parse_burp(data: bytes, include_info: bool) -> ParseResult:
         host = issue.find("host")
         url = _clean((host.text if host is not None else "") or "", 2000)
         path = _find_text(issue, "path", 500)
-        target = _web_target(url, detail=_find_text(issue, "location", 300) or path, fallback_ip=host.get("ip") if host is not None else None)
+        target = _web_target(url, detail=_find_text(issue, "location", 300) or path)
         classes = issue.findtext("vulnerabilityClassifications") or ""
         refs_html = issue.findtext("references") or ""
         background = _find_text(issue, "issueBackground")

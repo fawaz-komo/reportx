@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import secrets
 import time
 from dataclasses import dataclass
@@ -243,8 +244,6 @@ def _apple_identity(client: httpx.Client, settings: Settings, tokens: dict[str, 
     name = ""
     if apple_user:  # Apple sends the name only on the very first authorization, as a JSON form field
         try:
-            import json
-
             n = json.loads(apple_user).get("name", {})
             name = " ".join(x for x in (n.get("firstName"), n.get("lastName")) if x)
         except (ValueError, AttributeError):
