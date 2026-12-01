@@ -44,7 +44,13 @@ class Settings(BaseSettings):
     login_rate_limit: str = "10/60"
     register_rate_limit: str = "5/60"
     upload_rate_limit: str = "60/60"
+    login_account_rate_limit: str = "30/900"  # per account, across all addresses
     trust_proxy_headers: bool = False
+    # Number of reverse proxies you operate in front of the app. The client address is taken that many
+    # entries from the right of X-Forwarded-For, because only the entries your own proxies appended are trustworthy.
+    trusted_proxy_hops: int = Field(1, ge=1, le=10)
+    # Interactive API docs and the OpenAPI schema. Default: on in development, off in production.
+    docs_enabled: bool | None = None
     log_level: str = "INFO"
     log_json: bool = True
     ai_enabled: bool = False
@@ -73,7 +79,7 @@ class Settings(BaseSettings):
             return [item.strip().rstrip("/") for item in value.split(",") if item.strip()]
         return value
 
-    @field_validator("login_rate_limit", "register_rate_limit", "upload_rate_limit")
+    @field_validator("login_rate_limit", "login_account_rate_limit", "register_rate_limit", "upload_rate_limit")
     @classmethod
     def _check_rate(cls, value: str) -> str:
         _parse_rate(value)
@@ -137,6 +143,14 @@ class Settings(BaseSettings):
     @property
     def login_rate(self) -> tuple[int, int]:
         return _parse_rate(self.login_rate_limit)
+
+    @property
+    def login_account_rate(self) -> tuple[int, int]:
+        return _parse_rate(self.login_account_rate_limit)
+
+    @property
+    def docs_on(self) -> bool:
+        return self.docs_enabled if self.docs_enabled is not None else self.environment != "production"
 
     @property
     def register_rate(self) -> tuple[int, int]:

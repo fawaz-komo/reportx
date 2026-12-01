@@ -36,7 +36,10 @@ Serving the frontend and API from one origin (as the Docker setup does with ngin
 | `ALLOW_REGISTRATION` | recommended `false` | Create your accounts first, then disable sign-up |
 | `ACCESS_TOKEN_MINUTES` | no (60) | No refresh token: users sign in again afterwards |
 | `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `UPLOAD_RATE_LIMIT` | no | `count/window-seconds`. Per process only |
-| `TRUST_PROXY_HEADERS` | `true` behind your proxy | Only when a proxy you control sets `X-Forwarded-For` |
+| `LOGIN_ACCOUNT_RATE_LIMIT` | no (`30/900`) | Failed or successful sign-in attempts per account across all addresses; slows guessing spread over many IPs. Per process only |
+| `TRUST_PROXY_HEADERS` | `true` behind your proxy | Only when a proxy you control appends to `X-Forwarded-For` |
+| `TRUSTED_PROXY_HOPS` | no (`1`) | Number of proxies you run in front of the app. The client address is read that many entries from the **right** of `X-Forwarded-For` |
+| `DOCS_ENABLED` | no | `/docs` and `/openapi.json`. Off in production unless set to `true`; on in development |
 | `LOG_LEVEL`, `LOG_JSON` | no | |
 | `AI_ENABLED` | must stay `false` | AI is not implemented |
 
@@ -116,7 +119,8 @@ Test a restore before you need one. Managed PostgreSQL services usually offer sc
 - [ ] Persistent, private storage for `STORAGE_DIR`; backups of database **and** files; a restore tested
 - [ ] `CORS_ORIGINS` lists only your real frontend origin(s)
 - [ ] `ALLOW_REGISTRATION=false` after your accounts exist
-- [ ] `TRUST_PROXY_HEADERS=true` only behind a proxy you control
+- [ ] `TRUST_PROXY_HEADERS=true` only behind a proxy you control, with `TRUSTED_PROXY_HOPS` set to how many you run
+- [ ] `/docs` stays off unless you need it (`DOCS_ENABLED`)
 - [ ] Proxy body-size limit >= `MAX_UPLOAD_MB`
 - [ ] `/health` monitored; logs collected and reviewed
 - [ ] Migrations applied (`alembic current` shows head)
