@@ -2,6 +2,12 @@
 All notable changes are recorded here. Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Security
+- Rate limiting no longer trusts the leftmost `X-Forwarded-For` entry, which a client can set freely. With `TRUST_PROXY_HEADERS`, the address is read `TRUSTED_PROXY_HOPS` entries (default 1) from the right
+- Added a per-account sign-in cap (`LOGIN_ACCOUNT_RATE_LIMIT`, default 30 per 15 minutes) so guessing one account from many addresses is throttled. A determined attacker can use it to slow a victim's sign-ins for the window; it throttles, it does not lock
+- `/docs` and `/openapi.json` are disabled in production unless `DOCS_ENABLED=true`
+### Fixed
+- Nmap and scanner imports above 5 MB were rejected by the global request-body limit; imports now accept up to their documented size
 ### Added
 - Scanner import: findings from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML/JSON) and Nuclei (JSON/JSONL) via `POST /imports/scanner` and an Import scan button on Findings. One finding per scanner rule, status `needs_review`, linked to every host or site where it was seen, suggested fixes kept as remediations, unknown hosts added as `discovered`, raw requests/responses/plugin output not imported, re-imports add links without duplicating or overwriting edits. Preview first, defusedxml, 25 MB / 5000 rule / 50000 location caps
 - Migration `0003`: `findings.import_key`

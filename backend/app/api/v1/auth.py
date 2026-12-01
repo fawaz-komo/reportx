@@ -60,6 +60,7 @@ def login(body: LoginRequest, request: Request, db: DbSession, settings: Setting
     email = body.email.lower()
     limiters["login"].check(f"login:ip:{ip}")
     limiters["login"].check(f"login:acct:{ip}:{email}")
+    limiters["login_account"].check(f"login:acct:{email}")  # caps guessing spread over many addresses
     user = db.scalar(select(User).where(User.email == email))
     ok = verify_password(body.password, user.password_hash if user else None)
     if user is None or not ok or not user.is_active:

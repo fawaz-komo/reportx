@@ -50,9 +50,15 @@ class RateLimiter:
 
 
 def client_ip(request: Request) -> str:
+    """Address used for rate limiting and audit logs.
+
+    With TRUST_PROXY_HEADERS the address is read from X-Forwarded-For, counting TRUSTED_PROXY_HOPS entries
+    from the right. The leftmost entry is whatever the client chose to send, so it is never used while
+    trusted proxies have appended their own entries after it.
+    """
     settings = request.app.state.settings
     if settings.trust_proxy_headers:
-        forwarded = request.headers.get("x-forwarded-for")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
+        chain = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+        if chain:
+            return chain[max(len(chain) - settings.trusted_proxy_hops, 0)]
     return request.client.host if request.client else "unknown"

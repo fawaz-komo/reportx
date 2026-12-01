@@ -18,7 +18,7 @@ Implemented:
 - **Knowledge graph**: nodes are real records; relationships carry a confidence level (confirmed, inferred, unverified); filter, search, list view, add and remove relationships
 - **Reports**: choose findings, assets, evidence and remediations; preview; export Markdown or HTML
 - **Dashboard** derived from stored data (nothing hard-coded)
-- REST API under `/api/v1` with pagination, filtering, search, OpenAPI docs at `/docs`, Alembic migrations, SQLite for development and PostgreSQL for production
+- REST API under `/api/v1` with pagination, filtering, search, OpenAPI docs at `/docs` (off in production unless `DOCS_ENABLED=true`), Alembic migrations, SQLite for development and PostgreSQL for production
 
 - **Sign-in:** email and password always; optional Google, GitHub and Apple sign-in when you configure them ([docs/SIGN-IN.md](docs/SIGN-IN.md)). Provider sign-in has been tested with mocked and fake providers only, not against the real ones.
 
