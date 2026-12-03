@@ -34,7 +34,9 @@ npm install
 npm run dev          # http://localhost:5173 (proxies /api to the backend on port 8000)
 ```
 ## 3. First use
-Open http://localhost:5173, create an account, then create an assessment. For a guided tour with synthetic data run `python -m scripts.seed` in `backend/` and sign in with the printed credentials.
+Open http://localhost:5173, create an account, then create an assessment. For a guided tour with synthetic data, run `python -m scripts.seed` in `backend/` and sign in with the printed credentials. The command prints a password only when it creates the demo account; if the account already exists, it leaves it unchanged. Never run the seed against a database containing real client data.
+
+ReportX is for authorized testing only. Use synthetic data while evaluating it; it has not had an independent security audit. For the optional operator-run read-only demo recipe, see [DEMO.md](DEMO.md); no public demo availability is implied.
 
 ## 4. Landing page (optional)
 ```bash

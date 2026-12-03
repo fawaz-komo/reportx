@@ -1,0 +1,47 @@
+name: Adoption feedback
+description: Voluntarily share whether setup or an authorized workflow worked for you.
+title: "[Adoption feedback] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not include client names, target systems, vulnerability details, evidence, credentials, or other sensitive engagement information. Share only information you are comfortable making public. This form is optional; ReportX does not collect usage telemetry.
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: What were you trying to do?
+      options:
+        - Install and sign in locally
+        - Create an assessment and record a finding
+        - Add assets or services
+        - Attach evidence
+        - Connect records in the knowledge graph
+        - Export a report
+        - Contribute code or documentation
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How did it go?
+      options:
+        - Completed the workflow
+        - Partially completed
+        - Blocked before completion
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What worked or got in the way?
+      description: Describe setup or product friction only. Do not paste logs or real engagement data.
+      placeholder: "For example: I could not tell which terminal to run the frontend command in."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ReportX version (optional)
+      placeholder: "For example: v0.2.0"

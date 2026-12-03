@@ -5,7 +5,7 @@
 > **Status: early release (v0.2.0).** It works end to end and has automated tests, but it has **not had an independent security audit** and should not be described as production-secure. Read [Security](#security) and [SECURITY.md](SECURITY.md) before hosting it for anyone else. **AI features are not implemented** (the backend refuses to enable them).
 
 ## Contents
-[Features](#features) · [Architecture](#architecture) · [Screenshots](#screenshots) · [Prerequisites](#prerequisites) · [Quick start](#quick-start) · [Backend](#backend-setup) · [Frontend](#frontend-setup) · [Docker Compose](#docker-compose) · [Demo data](#demo-data) · [Tests](#tests) · [Security](#security) · [Deployment](#deployment) · [Repository layout](#repository-layout) · [License](#license)
+[Features](#features) · [Architecture](#architecture) · [Screenshots](#screenshots) · [Prerequisites](#prerequisites) · [Quick start](#quick-start) · [Backend](#backend-setup) · [Frontend](#frontend-setup) · [Docker Compose](#docker-compose) · [Demo data](#demo-data) · [Tests](#tests) · [Security](#security) · [Deployment](#deployment) · [Contributing](#contributing) · [License](#license)
 
 ## Features
 Implemented:
@@ -48,6 +48,8 @@ Real screenshots of the running app on synthetic demo data (see [Demo data](#dem
 Python 3.11+ (developed on 3.13), Node.js 20.19+ or 22.12+ (developed on 22), Git. PostgreSQL 14+ for production-style runs. Docker is optional.
 
 ## Quick start
+For a clean local setup, use two terminals. The first starts a local SQLite-backed API; the second starts the browser app. Registration creates your own local account. The optional seed creates a separate synthetic account for exploring a populated workspace.
+
 ```bash
 git clone https://github.com/fawaz-komo/reportx.git reportx && cd reportx
 # terminal 1: backend
@@ -59,7 +61,9 @@ uvicorn app.main:app --reload   # http://127.0.0.1:8000  (docs at /docs)
 # terminal 2: frontend
 cd frontend && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
 ```
-Open http://localhost:5173 and register, or sign in as `demo@reportx.example` with the password the seed script printed.
+Open http://localhost:5173 and register. If you ran the seed against this local development database, it prints a generated password when it creates the synthetic demo account; sign in with `demo@reportx.example` and that password. The seed does nothing if the account already exists, so it will not print or recover an existing password. **Never seed a database that contains real client data.** See the [installation guide](docs/INSTALL.md) for troubleshooting and [demo instructions](docs/DEMO.md) for the separately configured, read-only demo deployment recipe.
+
+The application is intended for authorized penetration-testing work only. Use synthetic data while evaluating it; it has not had an independent security audit and is not claimed to be production-secure.
 
 ## Backend setup
 ```bash
@@ -124,7 +128,7 @@ deploy/     Compose env template, Render blueprints (full and read-only demo)
 ```
 
 ## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To share whether a workflow worked for you or what blocked setup, use the optional [adoption feedback form](https://github.com/fawaz-komo/reportx/issues/new?template=adoption-feedback.yml). The [maintainer adoption guide](docs/ADOPTION.md) explains how feedback is reviewed without product telemetry.
 
 ## License
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE).

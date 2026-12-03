@@ -4,6 +4,7 @@ Thanks for helping. This project handles sensitive material, so correctness and 
 
 ## Ground rules
 - **Never commit** secrets, `.env` files, database files or dumps, uploaded evidence, real client data, or real screenshots of engagements. Use the synthetic seed data.
+- Use ReportX only for authorized testing. Do not submit client names, targets, findings, evidence, credentials, or other engagement details in public issues or pull requests.
 - Do not claim a test passed unless you ran it. Include the commands you ran in the pull request.
 - Security issues go through [SECURITY.md](SECURITY.md), not public issues.
 
@@ -15,6 +16,8 @@ Follow the [README](README.md#quick-start). Install `backend/requirements-dev.tx
 2. Branch from `main`: `feature/short-name` or `fix/short-name`.
 3. Keep changes focused. Add or update tests with the code.
 4. Run the checks below, then open a pull request using the template.
+
+Small documentation improvements, install and test instructions, and focused fixes are useful ways to get started. Browse [open issues](https://github.com/fawaz-komo/reportx/issues) and comment before beginning larger work so effort is not duplicated. Adoption feedback is welcome but optional; see the [feedback form](https://github.com/fawaz-komo/reportx/issues/new?template=adoption-feedback.yml) and [adoption guide](docs/ADOPTION.md).
 
 ## Checks
 ```bash
