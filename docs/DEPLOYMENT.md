@@ -63,7 +63,7 @@ alembic downgrade -1                       # roll back one step (take a backup f
 Run migrations as a pre-deploy step (the Render blueprint and the Docker image both do). Back up before upgrading.
 
 ## Public read-only demo
-See [DEMO.md](DEMO.md) and `deploy/render-demo.yaml`: `DEMO_MODE=true` makes the API refuse writes and closes registration. Not exercised on Render from the development environment.
+`deploy/render-demo.yaml` is an unverified deployment recipe, not evidence that a public demo is running. See [DEMO.md](DEMO.md) before configuring one. `DEMO_MODE=true` makes the API refuse writes and closes registration, but does not make the service security-audited or suitable for real client data.
 
 ## Backend on Render (example)
 1. Push the repository to GitHub.
