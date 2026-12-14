@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     register_rate_limit: str = "5/60"
     upload_rate_limit: str = "60/60"
     login_account_rate_limit: str = "30/900"  # per account, across all addresses
+    mfa_rate_limit: str = "5/300"  # two-factor code attempts per account
+    # Shown in authenticator apps next to the account name.
+    mfa_issuer: str = Field("ReportX", min_length=1, max_length=60)
     trust_proxy_headers: bool = False
     # Number of reverse proxies you operate in front of the app. The client address is taken that many
     # entries from the right of X-Forwarded-For, because only the entries your own proxies appended are trustworthy.
@@ -79,7 +82,7 @@ class Settings(BaseSettings):
             return [item.strip().rstrip("/") for item in value.split(",") if item.strip()]
         return value
 
-    @field_validator("login_rate_limit", "login_account_rate_limit", "register_rate_limit", "upload_rate_limit")
+    @field_validator("login_rate_limit", "login_account_rate_limit", "mfa_rate_limit", "register_rate_limit", "upload_rate_limit")
     @classmethod
     def _check_rate(cls, value: str) -> str:
         _parse_rate(value)
@@ -147,6 +150,10 @@ class Settings(BaseSettings):
     @property
     def login_account_rate(self) -> tuple[int, int]:
         return _parse_rate(self.login_account_rate_limit)
+
+    @property
+    def mfa_rate(self) -> tuple[int, int]:
+        return _parse_rate(self.mfa_rate_limit)
 
     @property
     def docs_on(self) -> bool:

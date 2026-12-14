@@ -15,7 +15,8 @@ from app.core.errors import NotFoundError, UnauthorizedError
 from app.core.logging import audit
 from app.core.ratelimit import client_ip
 from app.models import OAuthIdentity, OAuthLoginCode, User
-from app.schemas.auth import Preferences, TokenResponse
+from app.schemas.auth import MfaChallenge, Preferences, TokenResponse
+from app.services import mfa
 from app.services import oauth as svc
 
 router = APIRouter(prefix="/auth/oauth", tags=["Authentication"])
@@ -138,7 +139,11 @@ class ExchangeRequest(BaseModel):
     code: str = Field(min_length=10, max_length=200)
 
 
-@router.post("/exchange", response_model=TokenResponse, summary="Swap the single-use code for an access token")
+@router.post(
+    "/exchange",
+    response_model=TokenResponse | MfaChallenge,
+    summary="Swap the single-use code for an access token, or a two-factor challenge",
+)
 def exchange(body: ExchangeRequest, request: Request, db: DbSession, settings: SettingsDep):
     request.app.state.limiters["login"].check(f"oauth:xchg:{client_ip(request)}")
     now = datetime.now(timezone.utc)
@@ -157,4 +162,6 @@ def exchange(body: ExchangeRequest, request: Request, db: DbSession, settings: S
         db.rollback()
         raise UnauthorizedError("This account is not available.")
     db.commit()
+    if user.mfa_enabled:
+        return mfa.challenge(user, settings)
     return _token_response(user, settings)

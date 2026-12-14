@@ -377,3 +377,19 @@ def test_misconfiguration_is_rejected_at_start_up(tmp_path):
                                    "secret_key": "x" * 40})
     with pytest.raises(ValueError, match="Apple"):
         make_settings(tmp_path, **{**CONFIG, "public_api_url": "http://localhost:8000"})
+
+
+def test_provider_sign_in_asks_for_the_second_factor_when_enabled(oc, fake):
+    from app.core import totp
+
+    r, q, code = begin(oc, fake, "google")
+    tok = exchange(oc, complete(oc, "google", code, q["state"][0]).headers["location"]).json()
+    auth = {"Authorization": f"Bearer {tok['access_token']}"}
+    setup = oc.post("/api/v1/auth/mfa/setup", json={}, headers=auth).json()  # no password on provider-only accounts
+    step = totp.current_step()
+    assert oc.post("/api/v1/auth/mfa/enable", json={"code": totp.code_at(setup["secret"], step)}, headers=auth).status_code == 200
+    r, q, code = begin(oc, fake, "google")
+    challenge = exchange(oc, complete(oc, "google", code, q["state"][0]).headers["location"]).json()
+    assert challenge["mfa_required"] is True and "access_token" not in challenge
+    done = oc.post("/api/v1/auth/mfa/verify", json={"mfa_token": challenge["mfa_token"], "code": totp.code_at(setup["secret"], step + 1)})
+    assert done.status_code == 200 and done.json()["user"]["mfa_enabled"] is True

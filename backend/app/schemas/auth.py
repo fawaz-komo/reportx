@@ -44,6 +44,7 @@ class UserRead(ORMModel):
     created_at: datetime
     last_login_at: datetime | None
     has_password: bool = True
+    mfa_enabled: bool = False
 
     @field_validator("preferences", mode="before")
     @classmethod
@@ -56,6 +57,53 @@ class TokenResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_at: datetime
     user: UserRead
+
+
+class MfaChallenge(BaseModel):
+    """Returned instead of a token when the account has two-factor authentication on."""
+
+    mfa_required: Literal[True] = True
+    mfa_token: str
+    expires_at: datetime
+
+
+class MfaVerifyRequest(StrictModel):
+    mfa_token: str = Field(min_length=10, max_length=2000)
+    code: str = Field(min_length=6, max_length=32, description="6-digit authenticator code or a recovery code")
+
+
+class MfaSetupRequest(StrictModel):
+    password: str | None = Field(None, max_length=128, description="Required when the account has a password")
+
+
+class MfaSetupResponse(BaseModel):
+    secret: str
+    otpauth_uri: str
+    qr_svg: str = Field(description="The otpauth URI as an SVG QR code")
+
+
+class MfaCodeRequest(StrictModel):
+    code: str = Field(min_length=6, max_length=32)
+
+
+class MfaDisableRequest(StrictModel):
+    code: str = Field(min_length=6, max_length=32)
+    password: str | None = Field(None, max_length=128, description="Required when the account has a password")
+
+
+class MfaEnableResponse(BaseModel):
+    recovery_codes: list[str]
+    token: TokenResponse
+
+
+class MfaRecoveryCodesResponse(BaseModel):
+    recovery_codes: list[str]
+
+
+class MfaStatus(BaseModel):
+    enabled: bool
+    enabled_at: datetime | None
+    recovery_codes_left: int
 
 
 class UserUpdate(StrictModel):

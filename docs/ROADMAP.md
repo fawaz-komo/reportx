@@ -6,9 +6,12 @@ Accounts and per-user isolation; assessments with archive; findings with CVSS 3.
 ## Added in v0.3.0
 Read-only public demo mode; PDF export (ReportLab, rendered from the same data as Markdown/HTML); Nmap XML import with preview; findings import from Nessus, Burp Suite, OWASP ZAP and Nuclei with preview (see `docs/IMPORTS.md`); optional Google, GitHub and Apple sign-in; light/dark theme; embedded Unicode fonts in PDF export; proxy-aware and per-account rate limiting.
 
+## Unreleased
+Two-factor authentication with authenticator apps (TOTP) and recovery codes (see `docs/TWO-FACTOR.md`).
+
 ## Planned (not built)
 - AI-assisted analysis. The structure is prepared (a disabled flag, no calls), but nothing is implemented and the backend rejects `AI_ENABLED=true`. Any future feature must clearly label generated text and never present static text as AI output.
-- Multi-factor authentication and refresh tokens
+- Refresh tokens; requiring two-factor for every account; passkeys (WebAuthn)
 - Team workspaces, roles and sharing
 - More import formats (Qualys, OpenVAS, Nikto, testssl.sh, SARIF); Nmap script (NSE) output and scanner request/response bodies are ignored today
 - Import tuning: choose the severity floor in the UI, re-open a finding when a later scan sees it again

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, getToken, onUnauthorized, setToken } from '../api/client'
-import type { TokenResponse, User } from '../api/types'
+import { isMfaChallenge, type MfaChallenge, type SignInResult, type TokenResponse, type User } from '../api/types'
 
 type Status = 'loading' | 'authed' | 'anon' | 'error'
 
@@ -10,7 +10,10 @@ interface AuthValue {
   status: Status
   error: ApiError | null
   sessionExpired: boolean
-  login: (email: string, password: string) => Promise<void>
+  /** Resolves to a challenge when the account needs a second factor, otherwise signs in and resolves to null. */
+  login: (email: string, password: string) => Promise<MfaChallenge | null>
+  /** Finishes a two-factor sign-in with an authenticator or recovery code. */
+  verifyMfa: (mfaToken: string, code: string) => Promise<void>
   register: (input: { email: string; password: string; display_name: string; organization?: string }) => Promise<void>
   logout: () => Promise<void>
   setUser: (u: User) => void
@@ -63,7 +66,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthValue>(() => ({
     user, status, error, sessionExpired,
-    login: async (email, password) => { qc.clear(); adoptToken(await api.post<TokenResponse>('/auth/login', { email, password }, false)) },
+    login: async (email, password) => {
+      qc.clear()
+      const r = await api.post<SignInResult>('/auth/login', { email, password }, false)
+      if (isMfaChallenge(r)) return r
+      adoptToken(r)
+      return null
+    },
+    verifyMfa: async (mfaToken, code) => { adoptToken(await api.post<TokenResponse>('/auth/mfa/verify', { mfa_token: mfaToken, code }, false)) },
     register: async input => { qc.clear(); adoptToken(await api.post<TokenResponse>('/auth/register', input, false)) },
     logout: async () => {
       try { await api.post('/auth/logout') } catch { /* the server may be unreachable; sign out locally regardless */ }

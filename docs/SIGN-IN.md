@@ -20,6 +20,8 @@ nothing changes.
 - Provider-only accounts have no ReportX password (Settings says so).
 - New provider accounts follow `ALLOW_REGISTRATION`; with registration closed only existing provider accounts can sign in.
 - Never offered in demo mode.
+- If the account has two-factor authentication on, the exchange returns a two-factor challenge instead of a
+  session token, the same as password sign-in (see [TWO-FACTOR.md](TWO-FACTOR.md)).
 
 ## Settings
 | Variable | Meaning |

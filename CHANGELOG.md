@@ -2,6 +2,12 @@
 All notable changes are recorded here. Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Two-factor authentication: authenticator-app codes (TOTP, RFC 6238) with 10 single-use recovery codes, set up and managed in Settings. Applies to password and provider sign-in. `POST /auth/login` and `POST /auth/oauth/exchange` return a short-lived `mfa_token` challenge instead of a session when it is on; `POST /auth/mfa/verify` finishes sign-in. Codes cannot be reused, attempts are limited per account (`MFA_RATE_LIMIT`), secrets are encrypted with a key derived from `SECRET_KEY`, and turning it on signs out other sessions. See `docs/TWO-FACTOR.md`
+- Migration `0004`: `users.mfa_*` columns and `mfa_recovery_codes`
+- `e2e/mfa_smoke.py` browser smoke test for the two-factor flow
+### Fixed
+- Changing your password signed you out with "Your session expired": the page refetched data with the old, now revoked token before switching to the new one
 
 ## [0.3.0] - 2026-12-14
 ### Changed
