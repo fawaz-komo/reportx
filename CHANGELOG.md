@@ -2,12 +2,20 @@
 All notable changes are recorded here. Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-14
+### Changed
+- PDF export embeds DejaVu Sans and DejaVu Sans Mono (bundled in `backend/app/fonts`, Bitstream Vera / DejaVu licence) instead of the standard PDF fonts, so Latin Extended, Greek, Cyrillic, arrows and most symbols print correctly. Characters with no glyph in those fonts (CJK, emoji) still print as `?`
+- Modal closes on Escape even after focus is lost
+- Apache-2.0 licence (`LICENSE`, `NOTICE`); CI action versions bumped; ESLint added to the frontend
 ### Security
 - Rate limiting no longer trusts the leftmost `X-Forwarded-For` entry, which a client can set freely. With `TRUST_PROXY_HEADERS`, the address is read `TRUSTED_PROXY_HOPS` entries (default 1) from the right
 - Added a per-account sign-in cap (`LOGIN_ACCOUNT_RATE_LIMIT`, default 30 per 15 minutes) so guessing one account from many addresses is throttled. A determined attacker can use it to slow a victim's sign-ins for the window; it throttles, it does not lock
 - `/docs` and `/openapi.json` are disabled in production unless `DOCS_ENABLED=true`
 ### Fixed
 - Nmap and scanner imports above 5 MB were rejected by the global request-body limit; imports now accept up to their documented size
+- Sign-in card was stretched (the create-account link used the generic `.center` class with `min-height:50vh`) and the form fields had no spacing
+- Collapsed sidebar had no way to be reopened; the expand button now stays visible
 ### Added
 - Scanner import: findings from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML/JSON) and Nuclei (JSON/JSONL) via `POST /imports/scanner` and an Import scan button on Findings. One finding per scanner rule, status `needs_review`, linked to every host or site where it was seen, suggested fixes kept as remediations, unknown hosts added as `discovered`, raw requests/responses/plugin output not imported, re-imports add links without duplicating or overwriting edits. Preview first, defusedxml, 25 MB / 5000 rule / 50000 location caps
 - Migration `0003`: `findings.import_key`
@@ -20,12 +28,6 @@ All notable changes are recorded here. Format based on [Keep a Changelog](https:
 - Nmap XML import (`POST /imports/nmap`, dry run by default): preview then confirm, hosts added as `discovered`, existing assets keep their status, no findings created, defusedxml with size/host/port caps
 - Read-only public demo mode (`DEMO_MODE`): server refuses writes, one-click `demo-login`, public `/meta`, demo banner and "Try the demo" button
 - `deploy/render-demo.yaml` and `docs/DEMO.md`
-### Fixed
-- Sign-in card was stretched (the create-account link used the generic `.center` class with `min-height:50vh`) and the form fields had no spacing
-- Collapsed sidebar had no way to be reopened; the expand button now stays visible
-### Changed
-- Modal closes on Escape even after focus is lost
-- Apache-2.0 licence (`LICENSE`, `NOTICE`); CI action versions bumped; ESLint added to the frontend
 
 ## [0.2.0] - 2026-10-12
 First full-stack release.

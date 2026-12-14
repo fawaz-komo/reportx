@@ -2,7 +2,7 @@
 
 **From raw evidence to actionable intelligence.** ReportX is an open-source knowledge and evidence platform for penetration testers. It keeps assessments, findings, evidence, assets, services and notes together, connects them in a knowledge graph, and builds reports from your saved data.
 
-> **Status: early release (v0.2.0).** It works end to end and has automated tests, but it has **not had an independent security audit** and should not be described as production-secure. Read [Security](#security) and [SECURITY.md](SECURITY.md) before hosting it for anyone else. **AI features are not implemented** (the backend refuses to enable them).
+> **Status: early release (v0.3.0).** It works end to end and has automated tests, but it has **not had an independent security audit** and should not be described as production-secure. Read [Security](#security) and [SECURITY.md](SECURITY.md) before hosting it for anyone else. **AI features are not implemented** (the backend refuses to enable them).
 
 ## Contents
 [Features](#features) · [Architecture](#architecture) · [Screenshots](#screenshots) · [Prerequisites](#prerequisites) · [Quick start](#quick-start) · [Backend](#backend-setup) · [Frontend](#frontend-setup) · [Docker Compose](#docker-compose) · [Demo data](#demo-data) · [Tests](#tests) · [Security](#security) · [Deployment](#deployment) · [Repository layout](#repository-layout) · [License](#license)
@@ -22,7 +22,7 @@ Implemented:
 
 - **Sign-in:** email and password always; optional Google, GitHub and Apple sign-in when you configure them ([docs/SIGN-IN.md](docs/SIGN-IN.md)). Provider sign-in has been tested with mocked and fake providers only, not against the real ones.
 
-Reports export as Markdown, HTML and PDF (standard PDF fonts only, so characters outside Windows-1252 print as `?`). Nmap XML (`nmap -oX`) can be imported into assets and services with a preview step; Findings can be imported from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML or JSON) and Nuclei (JSON/JSONL) exports, also with a preview step: one finding per scanner rule, marked *Needs review*, linked to the hosts or sites where it appeared. Raw requests, responses and plugin output are not imported. See [docs/IMPORTS.md](docs/IMPORTS.md). These importers were tested with synthetic files written to match each tool's documented format, not with exports from every tool version, so try them on a small real export first.
+Reports export as Markdown, HTML and PDF. The PDF embeds DejaVu fonts, so Latin, Greek, Cyrillic and most symbols print; characters those fonts lack (CJK, emoji) print as `?`. Nmap XML (`nmap -oX`) can be imported into assets and services with a preview step; Findings can be imported from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML or JSON) and Nuclei (JSON/JSONL) exports, also with a preview step: one finding per scanner rule, marked *Needs review*, linked to the hosts or sites where it appeared. Raw requests, responses and plugin output are not imported. See [docs/IMPORTS.md](docs/IMPORTS.md). These importers were tested with synthetic files written to match each tool's documented format, not with exports from every tool version, so try them on a small real export first.
 
 Planned, **not** implemented: AI-assisted analysis, multi-factor auth and refresh tokens, team sharing, more scanner formats (Qualys, OpenVAS and others), malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
 
