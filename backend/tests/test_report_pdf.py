@@ -83,6 +83,26 @@ def test_unsupported_characters_are_replaced_not_fatal():
     raw = report_pdf.to_pdf([("title", "Rapport 中文 — é"), ("p", "emoji \U0001F600 \x00 ok")], "t")
     text = pdf_text(raw)
     assert "Rapport" in text and "ok" in text and "é" in text
+    assert "中" not in text and "\U0001F600" not in text  # no glyph in the bundled fonts -> "?"
+
+
+def test_unicode_outside_windows_1252_is_printed():
+    samples = ["Zażółć gęślą jaźń", "Ελληνικά", "Кириллица", "Đorđe Čović", "→ ≥ ≠ ✓"]
+    raw = report_pdf.to_pdf(
+        [("title", samples[0]), ("p", samples[1]), ("md", f"**{samples[2]}** *{samples[3]}* `{samples[4]}`"), ("table", ["h"], [[samples[4]]])],
+        "t",
+    )
+    text = pdf_text(raw)
+    for s in samples:
+        assert s in text, s
+
+
+def test_fonts_are_embedded_and_output_is_stable():
+    blocks = [("title", "Stable Ω"), ("md", "**bold** *it* `code`\n\n```\nmono ж\n```")]
+    raw = report_pdf.to_pdf(blocks, "t")
+    assert b"/FontFile2" in raw  # TrueType subsets embedded, not referenced
+    assert b"DejaVuSans-Bold" in raw and b"DejaVuSansMono" in raw and b"/Courier" not in raw
+    assert raw == report_pdf.to_pdf(blocks, "t")
 
 
 def test_long_unbroken_strings_and_large_reports_render(api, world):

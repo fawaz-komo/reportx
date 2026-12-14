@@ -5,8 +5,9 @@ Safety notes:
     never inject tags (including ReportLab's <img>, <a> or <font> tags).
   * Author-written Markdown is parsed with markdown-it (raw HTML and images disabled) and mapped onto a
     small whitelist of formatting. Links are printed as text with the URL in parentheses, never as live links.
-  * Only the standard PDF base fonts are used (no font files are read), so text outside the WinAnsi
-    (Windows-1252) range is replaced with "?". That is a known limitation.
+  * Text is set in the bundled DejaVu Sans and DejaVu Sans Mono fonts (app/fonts, see LICENSE there),
+    embedded as subsets, so Latin, Greek, Cyrillic and most symbols print correctly. Characters the
+    fonts have no glyph for (CJK, emoji, some scripts) are replaced with "?" rather than a blank box.
   * The PDF carries no embedded scripts and no file attachments.
 """
 
@@ -14,6 +15,8 @@ from __future__ import annotations
 
 import io
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -23,6 +26,8 @@ from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     HRFlowable,
     ListFlowable,
@@ -49,29 +54,59 @@ SEV_COLORS = {
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _URL_OK = re.compile(r"^https?://", re.I)
 
+FONT_DIR = Path(__file__).resolve().parent.parent / "fonts"
+SANS, SANS_B, SANS_I, SANS_BI = "ReportX", "ReportX-Bold", "ReportX-Oblique", "ReportX-BoldOblique"
+MONO, MONO_B = "ReportXMono", "ReportXMono-Bold"
+_FONT_FILES = {
+    SANS: "DejaVuSans.ttf",
+    SANS_B: "DejaVuSans-Bold.ttf",
+    SANS_I: "DejaVuSans-Oblique.ttf",
+    SANS_BI: "DejaVuSans-BoldOblique.ttf",
+    MONO: "DejaVuSansMono.ttf",
+    MONO_B: "DejaVuSansMono-Bold.ttf",
+}
 
-def clean(value: Any) -> str:
-    """Strip control characters and replace anything the base PDF fonts cannot show."""
+
+@lru_cache(maxsize=1)
+def _fonts() -> tuple[frozenset[int], frozenset[int]]:
+    """Register the bundled fonts once; return the code points every sans face and every mono face can draw."""
+    cmaps: dict[str, frozenset[int]] = {}
+    for name, filename in _FONT_FILES.items():
+        font = TTFont(name, str(FONT_DIR / filename))
+        pdfmetrics.registerFont(font)
+        cmaps[name] = frozenset(font.face.charToGlyph)
+    # <b>/<i> in Paragraph markup switch faces through these mappings.
+    for family, faces in ((SANS, (SANS, SANS_B, SANS_I, SANS_BI)), (MONO, (MONO, MONO_B, MONO, MONO_B))):
+        pdfmetrics.registerFontFamily(family, normal=faces[0], bold=faces[1], italic=faces[2], boldItalic=faces[3])
+    sans = cmaps[SANS] & cmaps[SANS_B] & cmaps[SANS_I] & cmaps[SANS_BI]
+    mono = cmaps[MONO] & cmaps[MONO_B]
+    return sans, mono
+
+
+def clean(value: Any, mono: bool = False) -> str:
+    """Strip control characters and replace anything the bundled fonts cannot draw with "?"."""
+    glyphs = _fonts()[1 if mono else 0]
     text = _CONTROL.sub("", str(value))
-    return text.encode("cp1252", errors="replace").decode("cp1252")
+    return "".join(c if c in "\t\n\r" or ord(c) in glyphs else "?" for c in text)
 
 
-def esc(value: Any) -> str:
-    return escape(clean(value))
+def esc(value: Any, mono: bool = False) -> str:
+    return escape(clean(value, mono))
 
 
 def _styles() -> dict[str, ParagraphStyle]:
+    _fonts()
     base = getSampleStyleSheet()
-    body = ParagraphStyle("Body", parent=base["BodyText"], fontName="Helvetica", fontSize=9.5, leading=13.5, alignment=TA_LEFT, spaceAfter=5, wordWrap="CJK")
+    body = ParagraphStyle("Body", parent=base["BodyText"], fontName=SANS, fontSize=9.5, leading=13.5, alignment=TA_LEFT, spaceAfter=5, wordWrap="CJK")
     return {
         "body": body,
-        "title": ParagraphStyle("Title", parent=base["Title"], fontName="Helvetica-Bold", fontSize=22, leading=26, alignment=TA_LEFT, spaceAfter=12),
-        "h2": ParagraphStyle("H2", parent=body, fontName="Helvetica-Bold", fontSize=15, leading=19, spaceBefore=16, spaceAfter=7, keepWithNext=1),
-        "h3": ParagraphStyle("H3", parent=body, fontName="Helvetica-Bold", fontSize=12, leading=15, spaceBefore=12, spaceAfter=5, keepWithNext=1),
-        "h4": ParagraphStyle("H4", parent=body, fontName="Helvetica-Bold", fontSize=9, leading=12, spaceBefore=8, spaceAfter=3, textColor=colors.HexColor("#5a6877"), keepWithNext=1),
+        "title": ParagraphStyle("Title", parent=base["Title"], fontName=SANS_B, fontSize=22, leading=26, alignment=TA_LEFT, spaceAfter=12),
+        "h2": ParagraphStyle("H2", parent=body, fontName=SANS_B, fontSize=15, leading=19, spaceBefore=16, spaceAfter=7, keepWithNext=1),
+        "h3": ParagraphStyle("H3", parent=body, fontName=SANS_B, fontSize=12, leading=15, spaceBefore=12, spaceAfter=5, keepWithNext=1),
+        "h4": ParagraphStyle("H4", parent=body, fontName=SANS_B, fontSize=9, leading=12, spaceBefore=8, spaceAfter=3, textColor=colors.HexColor("#5a6877"), keepWithNext=1),
         "cell": ParagraphStyle("Cell", parent=body, fontSize=8.5, leading=11, spaceAfter=0),
-        "head": ParagraphStyle("Head", parent=body, fontName="Helvetica-Bold", fontSize=8.5, leading=11, spaceAfter=0),
-        "code": ParagraphStyle("Code", parent=body, fontName="Courier", fontSize=8, leading=10, backColor=colors.HexColor("#f3f5f7"), borderPadding=5, spaceAfter=8),
+        "head": ParagraphStyle("Head", parent=body, fontName=SANS_B, fontSize=8.5, leading=11, spaceAfter=0),
+        "code": ParagraphStyle("Code", parent=body, fontName=MONO, fontSize=8, leading=10, backColor=colors.HexColor("#f3f5f7"), borderPadding=5, spaceAfter=8),
         "quote": ParagraphStyle("Quote", parent=body, leftIndent=12, textColor=colors.HexColor("#44515f")),
     }
 
@@ -89,7 +124,7 @@ def _inline(children: list) -> str:
         elif k in ("softbreak", "hardbreak"):
             out.append("<br/>" if k == "hardbreak" else " ")
         elif k == "code_inline":
-            out.append(f'<font face="Courier">{esc(t.content)}</font>')
+            out.append(f'<font face="{MONO}">{esc(t.content, mono=True)}</font>')
         elif k == "strong_open":
             out.append("<b>")
         elif k == "strong_close":
@@ -134,7 +169,7 @@ def _markdown_flowables(text: str, st: dict[str, ParagraphStyle]) -> list:
             i += 3
             continue
         if k in ("fence", "code_block"):
-            block = Preformatted(clean(t.content.rstrip("\n")), st["code"])
+            block = Preformatted(clean(t.content.rstrip("\n"), mono=True), st["code"])
             (list_stack[-1]["cur"] if list_stack else flow).append(block)
         elif k in ("bullet_list_open", "ordered_list_open"):
             list_stack.append({"ordered": k == "ordered_list_open", "items": [], "cur": None})
@@ -149,7 +184,7 @@ def _markdown_flowables(text: str, st: dict[str, ParagraphStyle]) -> list:
             lf = ListFlowable(
                 ls["items"],
                 bulletType="1" if ls["ordered"] else "bullet",
-                bulletFontName="Helvetica",
+                bulletFontName=SANS,
                 bulletFontSize=8.5,
                 leftIndent=14,
                 start=1 if ls["ordered"] else None,
@@ -231,13 +266,13 @@ def to_pdf(blocks: list[Block], title: str, author: str = "") -> bytes:
             tbl.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f6f8fa")), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
             flow += [tbl, Spacer(1, 8)]
         elif kind == "list":
-            flow.append(ListFlowable([ListItem(Paragraph(esc(i), st["body"])) for i in block[1]], bulletType="bullet", leftIndent=14, bulletFontSize=8.5))
+            flow.append(ListFlowable([ListItem(Paragraph(esc(i), st["body"])) for i in block[1]], bulletType="bullet", leftIndent=14, bulletFontName=SANS, bulletFontSize=8.5))
         elif kind == "table":
             flow += [_table(block[1], block[2], st, width), Spacer(1, 8)]
 
     def footer(canvas, d):
         canvas.saveState()
-        canvas.setFont("Helvetica", 8)
+        canvas.setFont(SANS, 8)
         canvas.setFillColor(colors.HexColor("#667788"))
         canvas.drawString(margin, 10 * mm, clean(title)[:90])
         canvas.drawRightString(A4[0] - margin, 10 * mm, f"Page {d.page}")

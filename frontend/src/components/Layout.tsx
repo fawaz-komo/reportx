@@ -149,7 +149,7 @@ export default function Layout() {
         <main id="main" className="page-content" tabIndex={-1}>
           {error && !loading ? <ErrorState error={error} onRetry={refetch} /> : loading ? <Spinner /> : <div key={pathname} className="page-enter"><Outlet /></div>}
         </main>
-        <footer className="app-footer"><span>Signed in as {user?.email}</span><span>ReportX <b>·</b> v0.2.0</span></footer>
+        <footer className="app-footer"><span>Signed in as {user?.email}</span><span>ReportX <b>·</b> v0.3.0</span></footer>
       </div>
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
     </div>

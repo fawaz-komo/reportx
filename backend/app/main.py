@@ -50,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="ReportX API",
-        version="0.2.0",
+        version="0.3.0",
         description=DESCRIPTION,
         lifespan=lifespan,
         docs_url="/docs" if settings.docs_on else None,
