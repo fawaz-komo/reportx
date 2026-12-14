@@ -29,7 +29,7 @@ Serving the frontend and API from one origin (as the Docker setup does with ngin
 |---|---|---|
 | `ENVIRONMENT` | yes: `production` | Enables the strict startup checks |
 | `DATABASE_URL` | yes | `postgresql+psycopg2://user:pass@host:5432/db` (add `?sslmode=require` if your provider needs it) |
-| `SECRET_KEY` | yes, >= 32 chars | Signs access tokens. Rotating it signs everyone out |
+| `SECRET_KEY` | yes, >= 32 chars | Signs access tokens and encrypts two-factor secrets. Rotating it signs everyone out and breaks authenticator codes until users re-enrol (see [TWO-FACTOR.md](TWO-FACTOR.md#changing-secret_key)) |
 | `CORS_ORIGINS` | yes (cross-origin) | Comma-separated exact origins, e.g. `https://app.example.org`. `*` is rejected |
 | `STORAGE_DIR` | yes | Must be on **persistent** storage and not publicly served |
 | `MAX_UPLOAD_MB` | no (25) | Keep any proxy body limit at or above this |
@@ -37,6 +37,8 @@ Serving the frontend and API from one origin (as the Docker setup does with ngin
 | `ACCESS_TOKEN_MINUTES` | no (60) | No refresh token: users sign in again afterwards |
 | `LOGIN_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `UPLOAD_RATE_LIMIT` | no | `count/window-seconds`. Per process only |
 | `LOGIN_ACCOUNT_RATE_LIMIT` | no (`30/900`) | Failed or successful sign-in attempts per account across all addresses; slows guessing spread over many IPs. Per process only |
+| `MFA_RATE_LIMIT` | no (`5/300`) | Two-factor code attempts per account. Per process only |
+| `MFA_ISSUER` | no (`ReportX`) | Name shown in authenticator apps |
 | `TRUST_PROXY_HEADERS` | `true` behind your proxy | Only when a proxy you control appends to `X-Forwarded-For` |
 | `TRUSTED_PROXY_HOPS` | no (`1`) | Number of proxies you run in front of the app. The client address is read that many entries from the **right** of `X-Forwarded-For` |
 | `DOCS_ENABLED` | no | `/docs` and `/openapi.json`. Off in production unless set to `true`; on in development |
@@ -125,7 +127,7 @@ Test a restore before you need one. Managed PostgreSQL services usually offer sc
 - [ ] `/health` monitored; logs collected and reviewed
 - [ ] Migrations applied (`alembic current` shows head)
 - [ ] Demo data and real data **never** share an instance; the demo is a separate deployment
-- [ ] You accept the documented limitations (no MFA, per-process rate limits, no malware scanning, no audit)
+- [ ] You accept the documented limitations (two-factor is optional per user, per-process rate limits, no malware scanning, no audit)
 
 ## Costs and limits to check before choosing plans
 These change often; confirm on each provider's pricing page.

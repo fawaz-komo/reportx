@@ -15,6 +15,8 @@ _DUMMY_HASH = _hasher.hash("reportx-dummy-password-for-timing")
 
 ALGORITHM = "HS256"
 TOKEN_TYPE = "access"
+MFA_TOKEN_TYPE = "mfa"  # proves the password (or provider) step passed; never accepted as an access token
+MFA_TOKEN_MINUTES = 5
 
 
 def hash_password(password: str) -> str:
@@ -45,11 +47,26 @@ def create_access_token(*, user_id: str, token_version: int, secret: str, minute
     return jwt.encode(payload, secret, algorithm=ALGORITHM), expires
 
 
-def decode_access_token(token: str, secret: str) -> dict[str, Any] | None:
+def create_mfa_token(*, user_id: str, token_version: int, secret: str) -> tuple[str, datetime]:
+    now = datetime.now(timezone.utc)
+    expires = now + timedelta(minutes=MFA_TOKEN_MINUTES)
+    payload = {"sub": user_id, "tv": token_version, "typ": MFA_TOKEN_TYPE, "iat": int(now.timestamp()), "exp": int(expires.timestamp())}
+    return jwt.encode(payload, secret, algorithm=ALGORITHM), expires
+
+
+def _decode(token: str, secret: str, typ: str) -> dict[str, Any] | None:
     try:
         payload = jwt.decode(token, secret, algorithms=[ALGORITHM], options={"require": ["exp", "sub", "iat"]})
     except jwt.PyJWTError:
         return None
-    if payload.get("typ") != TOKEN_TYPE:
+    if payload.get("typ") != typ:
         return None
     return payload
+
+
+def decode_access_token(token: str, secret: str) -> dict[str, Any] | None:
+    return _decode(token, secret, TOKEN_TYPE)
+
+
+def decode_mfa_token(token: str, secret: str) -> dict[str, Any] | None:
+    return _decode(token, secret, MFA_TOKEN_TYPE)

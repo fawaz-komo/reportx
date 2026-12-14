@@ -21,10 +21,11 @@ Implemented:
 - REST API under `/api/v1` with pagination, filtering, search, OpenAPI docs at `/docs` (off in production unless `DOCS_ENABLED=true`), Alembic migrations, SQLite for development and PostgreSQL for production
 
 - **Sign-in:** email and password always; optional Google, GitHub and Apple sign-in when you configure them ([docs/SIGN-IN.md](docs/SIGN-IN.md)). Provider sign-in has been tested with mocked and fake providers only, not against the real ones.
+- **Two-factor authentication:** each user can turn on authenticator-app codes (TOTP) with single-use recovery codes, for password and provider sign-in alike ([docs/TWO-FACTOR.md](docs/TWO-FACTOR.md)). It is optional per user; administrators cannot require it yet.
 
 Reports export as Markdown, HTML and PDF. The PDF embeds DejaVu fonts, so Latin, Greek, Cyrillic and most symbols print; characters those fonts lack (CJK, emoji) print as `?`. Nmap XML (`nmap -oX`) can be imported into assets and services with a preview step; Findings can be imported from Nessus (`.nessus`), Burp Suite (XML), OWASP ZAP (XML or JSON) and Nuclei (JSON/JSONL) exports, also with a preview step: one finding per scanner rule, marked *Needs review*, linked to the hosts or sites where it appeared. Raw requests, responses and plugin output are not imported. See [docs/IMPORTS.md](docs/IMPORTS.md). These importers were tested with synthetic files written to match each tool's documented format, not with exports from every tool version, so try them on a small real export first.
 
-Planned, **not** implemented: AI-assisted analysis, multi-factor auth and refresh tokens, team sharing, more scanner formats (Qualys, OpenVAS and others), malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
+Planned, **not** implemented: AI-assisted analysis, refresh tokens, required two-factor for all accounts, team sharing, more scanner formats (Qualys, OpenVAS and others), malware scanning, shared rate limiting. See the [roadmap](docs/ROADMAP.md).
 
 ## Architecture
 ```
@@ -104,12 +105,13 @@ TEST_DATABASE_URL=postgresql+psycopg2://user:pw@host/db pytest  # PostgreSQL (us
 cd frontend && npm run typecheck && npm run lint && npm test && npm run build
 cd site && npm run build && npm test
 python e2e/smoke.py        # optional browser smoke test; needs a running stack, Playwright and Chromium
+python e2e/mfa_smoke.py    # two-factor sign-in in the browser (registration must be open)
 ```
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the backend suite on SQLite and PostgreSQL and builds the frontend and the site.
 
 ## Security
 Implemented: Argon2id hashing; JWT access tokens that are revoked on sign-out and password change; owner and assessment scoping on every query (foreign ids return 404); upload allow-list, signature check, size limit, SHA-256, random private file names; authenticated, sandboxed evidence delivery; validation on all input; rate limits on sign-in, registration and upload; security headers; explicit CORS origins; structured logs without secrets; escaped report output.
-Limitations: no independent audit; no MFA or refresh tokens; the token is kept in `sessionStorage`; rate limiting is per process; uploads are not malware-scanned or encrypted by the app; no team sharing. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Limitations: no independent audit; two-factor is optional per user and cannot be required; no refresh tokens; the token is kept in `sessionStorage`; rate limiting is per process; uploads are not malware-scanned or encrypted by the app; no team sharing. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Deployment
 A read-only synthetic-data demo mode is described in [docs/DEMO.md](docs/DEMO.md).

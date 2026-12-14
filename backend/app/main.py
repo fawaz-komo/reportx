@@ -63,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.limiters = {
         "login": RateLimiter(*settings.login_rate, enabled=settings.rate_limit_enabled),
         "login_account": RateLimiter(*settings.login_account_rate, enabled=settings.rate_limit_enabled),
+        "mfa": RateLimiter(*settings.mfa_rate, enabled=settings.rate_limit_enabled),
         "register": RateLimiter(*settings.register_rate, enabled=settings.rate_limit_enabled),
         "upload": RateLimiter(*settings.upload_rate, enabled=settings.rate_limit_enabled),
     }

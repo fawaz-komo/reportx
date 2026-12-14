@@ -26,8 +26,15 @@ export interface User {
   id: string; email: string; display_name: string; organization: string | null
   preferences: Preferences; created_at: string; last_login_at: string | null
   has_password: boolean
+  mfa_enabled: boolean
 }
 export interface TokenResponse { access_token: string; token_type: 'bearer'; expires_at: string; user: User }
+/** Sign-in answer when the account has two-factor authentication on: send a code to /auth/mfa/verify. */
+export interface MfaChallenge { mfa_required: true; mfa_token: string; expires_at: string }
+export type SignInResult = TokenResponse | MfaChallenge
+export const isMfaChallenge = (r: SignInResult): r is MfaChallenge => 'mfa_required' in r && r.mfa_required === true
+export interface MfaStatus { enabled: boolean; enabled_at: string | null; recovery_codes_left: number }
+export interface MfaSetup { secret: string; otpauth_uri: string; qr_svg: string }
 
 export interface NodeRef { type: NodeType; id: string; label: string; subtitle: string | null }
 export interface LinkedNode extends NodeRef {

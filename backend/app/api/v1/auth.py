@@ -3,17 +3,28 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Request, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession, SettingsDep
 from app.core.errors import AppError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationFailed
 from app.core.logging import audit
 from app.core.ratelimit import client_ip
-from app.core.security import create_access_token, hash_password, needs_rehash, verify_password
-from app.models import User
+from app.core import totp
+from app.core.security import create_access_token, decode_mfa_token, hash_password, needs_rehash, verify_password
+from app.models import MfaRecoveryCode, User
+from app.services import mfa
 from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
+    MfaChallenge,
+    MfaCodeRequest,
+    MfaDisableRequest,
+    MfaEnableResponse,
+    MfaRecoveryCodesResponse,
+    MfaSetupRequest,
+    MfaSetupResponse,
+    MfaStatus,
+    MfaVerifyRequest,
     Preferences,
     RegisterRequest,
     TokenResponse,
@@ -53,7 +64,11 @@ def register(body: RegisterRequest, request: Request, db: DbSession, settings: S
     return _token_response(user, settings)
 
 
-@router.post("/login", response_model=TokenResponse, summary="Sign in and receive an access token")
+@router.post(
+    "/login",
+    response_model=TokenResponse | MfaChallenge,
+    summary="Sign in and receive an access token, or a two-factor challenge when the account has it on",
+)
 def login(body: LoginRequest, request: Request, db: DbSession, settings: SettingsDep):
     limiters = request.app.state.limiters
     ip = client_ip(request)
@@ -68,9 +83,39 @@ def login(body: LoginRequest, request: Request, db: DbSession, settings: Setting
         raise UnauthorizedError("Incorrect email or password.")
     if user.password_hash and needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
+    if user.mfa_enabled:
+        db.commit()
+        audit(user.id, "login_mfa_challenge", "user", user.id)
+        return mfa.challenge(user, settings)
     user.last_login_at = datetime.now(timezone.utc)
     db.commit()
     audit(user.id, "login", "user", user.id)
+    return _token_response(user, settings)
+
+
+_MFA_EXPIRED = "Your sign-in attempt expired. Please sign in again."
+
+
+@router.post("/mfa/verify", response_model=TokenResponse, summary="Finish a two-factor sign-in with a code")
+def mfa_verify(body: MfaVerifyRequest, request: Request, db: DbSession, settings: SettingsDep):
+    limiters = request.app.state.limiters
+    ip = client_ip(request)
+    limiters["login"].check(f"mfa:ip:{ip}")
+    payload = decode_mfa_token(body.mfa_token, settings.secret_key)
+    if payload is None:
+        raise UnauthorizedError(_MFA_EXPIRED)
+    limiters["mfa"].check(f"mfa:acct:{payload['sub']}")
+    user = db.get(User, payload["sub"])
+    if user is None or not user.is_active or user.token_version != payload.get("tv") or not user.mfa_enabled:
+        raise UnauthorizedError(_MFA_EXPIRED)
+    method = mfa.verify_code(db, user, body.code, settings)
+    if method is None:
+        db.rollback()
+        audit(user.id, "mfa_failed", "user", user.id, ip=ip)
+        raise ValidationFailed("That code is not valid. Check your authenticator app, or use a recovery code.", field="code")
+    user.last_login_at = datetime.now(timezone.utc)
+    db.commit()
+    audit(user.id, "login", "user", user.id, mfa=method)
     return _token_response(user, settings)
 
 
@@ -122,6 +167,91 @@ def change_password(body: ChangePasswordRequest, db: DbSession, user: CurrentUse
     db.commit()
     audit(user.id, "change_password", "user", user.id)
     return _token_response(user, settings)
+
+
+# ----------------------------------------------------------------------------- two-factor settings
+
+
+def _check_password(user: User, password: str | None) -> None:
+    """Re-authenticate before security changes. Provider-only accounts have no password to ask for."""
+    if user.password_hash and not verify_password(password or "", user.password_hash):
+        raise ValidationFailed("Password is incorrect.", field="password")
+
+
+def _recovery_left(db, user: User) -> int:
+    return db.scalar(
+        select(func.count()).select_from(MfaRecoveryCode).where(MfaRecoveryCode.user_id == user.id, MfaRecoveryCode.used_at.is_(None))
+    ) or 0
+
+
+@router.get("/mfa", response_model=MfaStatus, summary="Two-factor authentication status")
+def mfa_status(db: DbSession, user: CurrentUser):
+    return MfaStatus(enabled=user.mfa_enabled, enabled_at=user.mfa_enabled_at, recovery_codes_left=_recovery_left(db, user))
+
+
+@router.post("/mfa/setup", response_model=MfaSetupResponse, summary="Start two-factor setup: get a secret and QR code")
+def mfa_setup(body: MfaSetupRequest, request: Request, db: DbSession, user: CurrentUser, settings: SettingsDep):
+    request.app.state.limiters["mfa"].check(f"mfa:setup:{user.id}")
+    if user.mfa_enabled:
+        raise ConflictError("Two-factor authentication is already on. Turn it off first to set up a new authenticator.", code="mfa_enabled")
+    _check_password(user, body.password)
+    secret = totp.generate_secret()
+    user.mfa_pending_secret = totp.encrypt_secret(secret, settings.secret_key)
+    db.commit()
+    audit(user.id, "mfa_setup", "user", user.id)
+    uri = totp.provisioning_uri(secret, user.email, settings.mfa_issuer)
+    return MfaSetupResponse(secret=secret, otpauth_uri=uri, qr_svg=mfa.qr_svg(uri))
+
+
+@router.post("/mfa/enable", response_model=MfaEnableResponse, summary="Confirm setup with a code and turn two-factor on")
+def mfa_enable(body: MfaCodeRequest, request: Request, db: DbSession, user: CurrentUser, settings: SettingsDep):
+    request.app.state.limiters["mfa"].check(f"mfa:acct:{user.id}")
+    if user.mfa_enabled:
+        raise ConflictError("Two-factor authentication is already on.", code="mfa_enabled")
+    secret = totp.decrypt_secret(user.mfa_pending_secret, settings.secret_key) if user.mfa_pending_secret else None
+    if secret is None:
+        raise ValidationFailed("Start the setup again to get a new QR code.", field="code")
+    step = totp.match_step(secret, totp.normalize_code(body.code))
+    if step is None:
+        raise ValidationFailed("That code is not valid. Check the time on your phone and try the next code.", field="code")
+    user.mfa_secret = user.mfa_pending_secret
+    user.mfa_pending_secret = None
+    user.mfa_enabled_at = datetime.now(timezone.utc)
+    user.mfa_last_step = step
+    codes = mfa.issue_recovery_codes(db, user)
+    user.token_version += 1  # other sessions were opened without the second factor
+    db.commit()
+    audit(user.id, "mfa_enable", "user", user.id)
+    return MfaEnableResponse(recovery_codes=codes, token=_token_response(user, settings))
+
+
+@router.post("/mfa/disable", response_model=UserRead, summary="Turn two-factor authentication off")
+def mfa_disable(body: MfaDisableRequest, request: Request, db: DbSession, user: CurrentUser, settings: SettingsDep):
+    request.app.state.limiters["mfa"].check(f"mfa:acct:{user.id}")
+    if not user.mfa_enabled:
+        raise ConflictError("Two-factor authentication is not on.", code="mfa_disabled")
+    _check_password(user, body.password)
+    if mfa.verify_code(db, user, body.code, settings) is None:
+        db.rollback()
+        raise ValidationFailed("That code is not valid.", field="code")
+    mfa.clear(db, user)
+    db.commit()
+    audit(user.id, "mfa_disable", "user", user.id)
+    return user
+
+
+@router.post("/mfa/recovery-codes", response_model=MfaRecoveryCodesResponse, summary="Replace all recovery codes")
+def mfa_recovery_codes(body: MfaCodeRequest, request: Request, db: DbSession, user: CurrentUser, settings: SettingsDep):
+    request.app.state.limiters["mfa"].check(f"mfa:acct:{user.id}")
+    if not user.mfa_enabled:
+        raise ConflictError("Two-factor authentication is not on.", code="mfa_disabled")
+    if mfa.verify_code(db, user, body.code, settings) is None:
+        db.rollback()
+        raise ValidationFailed("That code is not valid.", field="code")
+    codes = mfa.issue_recovery_codes(db, user)
+    db.commit()
+    audit(user.id, "mfa_recovery_codes", "user", user.id)
+    return MfaRecoveryCodesResponse(recovery_codes=codes)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Sign out of all sessions")

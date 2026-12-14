@@ -141,3 +141,12 @@ a:not(.btn):not(.link):not(.entity-link):not(.back-link){text-decoration:none}
 
 .check-row{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px}
 .check-row .hint{color:var(--muted)}
+/* two-factor authentication */
+.mfa-steps{margin:0 0 14px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--muted)}
+.mfa-setup{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.mfa-qr{background:#fff;border-radius:8px;padding:6px;width:180px;height:180px}
+.mfa-secret{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.04em;word-break:break-all;padding:8px 10px;border-radius:6px;border:1px solid var(--c-28313d)}
+.mfa-codes{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(2,max-content);gap:6px 28px}
+.mfa-codes code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;letter-spacing:.05em}
+.mfa-code-actions{margin-bottom:16px}
+.mfa-prompt-links{display:flex;justify-content:space-between;margin-top:12px}

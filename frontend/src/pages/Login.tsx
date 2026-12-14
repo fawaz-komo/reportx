@@ -6,7 +6,8 @@ import { ApiError } from '../api/client'
 import { fieldErrorLookup } from '../lib/forms'
 import { useMeta } from '../api/meta'
 import { oauthErrorMessage, oauthStartUrl, PROVIDER_LABELS } from '../lib/oauth'
-import type { TokenResponse } from '../api/types'
+import type { MfaChallenge, TokenResponse } from '../api/types'
+import { MfaPrompt } from '../components/MfaPrompt'
 import { api } from '../api/client'
 import { Button, FormError, TextField } from '../components/ui'
 
@@ -25,7 +26,17 @@ export default function Login() {
   const [f, setF] = useState({ email: '', password: '', display_name: '', organization: '' })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const [challenge, setChallenge] = useState<MfaChallenge | null>(null)
   if (status === 'authed') return <Navigate to="/" replace />
+  if (challenge) return (
+    <div className="auth-page">
+      <main className="auth-card">
+        <div className="brand"><Brand /></div>
+        <h1>Two-factor authentication</h1>
+        <MfaPrompt challenge={challenge} onCancel={() => { setChallenge(null); setF(s => ({ ...s, password: '' })) }} />
+      </main>
+    </div>
+  )
   const err = fieldErrorLookup(error)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }))
   const submit = async (e: FormEvent) => {
@@ -33,7 +44,7 @@ export default function Login() {
     if (pending) return
     setPending(true); setError(null)
     try {
-      if (mode === 'login') await login(f.email, f.password)
+      if (mode === 'login') setChallenge(await login(f.email, f.password))
       else await register({ email: f.email, password: f.password, display_name: f.display_name, organization: f.organization || undefined })
     } catch (x) { setError(x instanceof ApiError ? x : new ApiError(0, 'unknown', 'Unexpected error.')) }
     finally { setPending(false) }
